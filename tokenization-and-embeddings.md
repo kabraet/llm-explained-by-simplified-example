@@ -218,7 +218,7 @@ The standard 2D rotation formula for coordinates $(x_0, x_1)$ rotated by angle $
 $$\begin{pmatrix} x_0' \\ x_1' \end{pmatrix} = \begin{pmatrix} x_0 \cos\alpha - x_1 \sin\alpha \\ x_0 \sin\alpha + x_1 \cos\alpha \end{pmatrix} = \underbrace{\begin{pmatrix} x_0 \\ x_1 \end{pmatrix} \odot \cos\alpha}_{\text{Original vector} \times \cos} + \underbrace{\begin{pmatrix} -x_1 \\ x_0 \end{pmatrix} \odot \sin\alpha}_{\text{Rotated-by-90° vector} \times \sin}$$
 
 When generalized across the entire 128-element Query/Key array, this is written as:
-$$\mathbf{x}' = (\mathbf{x} \odot \cos\mathbf{\Theta}) + (\text{rotate\_half}(\mathbf{x}) \odot \sin\mathbf{\Theta})$$
+$$\mathbf{x}' = (\mathbf{x} \odot \cos\mathbf{\Theta}) + (\text{rotate-half}(\mathbf{x}) \odot \sin\mathbf{\Theta})$$
 
 * **$\odot$** represents simple element-wise multiplication.
 * **`rotate_half`** splits the vector in half, negates the second half, and swaps them: it maps $(a, b)$ to $(-b, a)$.
@@ -248,7 +248,7 @@ The GPU performs this element-wise vector operation across all 128 dimensions in
 
 ## Part 11: Worked Example with Real Numbers 🧮
 
-*(Refer to 'rope_dials_diagram.png' in the working directory to see a visual diagram of these progressing dials with circles and hands)*
+![Rotary Position Embeddings (RoPE) Progressing Dials](rope_dials_diagram.png)
 
 Let's see our sentence go through Step 1 and the Query/Key rotation using a simplified **4-number vector** per word, split into two 2D dials:
 * **Pair 1 (Fast Dial):** Rotates by $1.0\text{ radian}$ ($\approx 57.3^\circ$) per word step.
