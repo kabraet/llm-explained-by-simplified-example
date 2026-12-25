@@ -203,9 +203,7 @@ For an 8,192-token window, this cache takes up **only ~4 megabytes of VRAM**, ye
 If the vocabulary is frozen, why don't we precompute the rotated 2D vector coordinates directly and skip the rotation math altogether? This is blocked by two fundamental barriers:
 
 1. **At Layers 2 through 32:** The vectors depend on attention context from preceding layers and are generated dynamically at runtime based on the specific sentence being processed. It is impossible to know their numbers in advance.
-2. **At Layer 1 (Combinatorial Explosion):** Storing a rotated vector for every word in the vocabulary at every possible position would require storing a unique vector for every combination of Token $\times$ Position:
-   $$\text{Table Size} = \text{Vocabulary Size } (V) \times \text{Context Length } (L) \times \text{Vector Dimension } (d)$$
-   For Llama 3 8B with $V=128,256$ and a $128\text{k}$ context, this table would require **137 Terabytes of GPU memory** to store! By precomputing only the **angles ($\cos, \sin$)**, we achieve infinite flexibility across all 32 layers for just a few megabytes of VRAM.
+2. **At Layer 1 (No Performance Gain):** While Layer 1 inputs start as static dictionary embeddings, they must be projected through the head weight matrices ($W_q, W_k$) into individual attention heads first. Computing the 2D rotary transform on this 128-element projected vector takes **only 1 single register clock cycle** on the GPU using the precomputed angle sines and cosines. Since memory lookups are actually the primary bottleneck on hardware, precomputing and storing fully rotated coordinates offers absolutely zero speedup, while keeping the design clean and uniform across all layers.
 
 ---
 
