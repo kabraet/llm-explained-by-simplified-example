@@ -1,8 +1,10 @@
-# How LLMs Process Text: A First-Principles Guide to Step 1 (Tokenization, Embeddings & Position)
+# How LLMs Process Text: A First-Principles Guide to Step 1 & Layer 0 (Tokenization and Static Embeddings)
 
 When you feed a sentence like **"I'm going home to prepare for dinner."** into a Large Language Model (LLM) during training, the model’s ultimate goal is **autoregressive next-token prediction**: reading the sequence of words so far and learning to predict the subsequent token.
 
-However, a neural network is simply a giant calculator that multiplies matrices of numbers. It has no native concept of letters, words, grammar, or word order. Before the network can learn anything, the text must pass through **Step 1: Tokenization, Embedding, and Positional Encoding**.
+However, a neural network is simply a giant calculator that multiplies matrices of numbers. It has no native concept of letters, words, grammar, or word order. Before any dynamic processing can occur, the raw text must pass through **Step 1 / Layer 0: Tokenization and Static Embedding Lookup**. 
+
+*Crucial Architecture Note: At this initial input stage (Layer 0), **Rotary Position Embeddings (RoPE) are simply not applied.** Position tracking is a temporary, dynamic operation that occurs inside the active Transformer Attention layers (Layer 1 and beyond), keeping the raw input representations completely clean and static.*
 
 ---
 
@@ -62,20 +64,29 @@ It is tempting to think a pure Dutch model is ideal for Dutch law. In reality, l
 
 ---
 
-## Part 5: Turning Token IDs into Vectors (The Embedding Lookup) 🖥️
+## Part 5: Layer 0 — Turning Token IDs into Vectors (The Embedding Lookup) 🖥️
 
 Once our sentence is converted into Token IDs—say, `8140` for `" dinner"`—the model cannot do math on the number `8140` directly (token `8140` is not "twice as much" as token `4070`).
 
-Instead, every Token ID owns a specific row in a giant lookup table called the **Embedding Matrix ($W_e$)**. In an 8-billion-parameter model, each row is a list of **4,096 decimal numbers** (a vector) that represents the nuanced characteristics of that word.
+Instead, every Token ID owns a specific row in a giant lookup table called the **Embedding Matrix ($W_e$)**. In an 8-billion-parameter model, each row is a list of **4,096 decimal numbers** (a vector) that represents the nuanced, context-free characteristics of that word.
+
+### How These Vectors Learn Meaning 🎯
+
+It is important to realize that **at the start of a training cycle, these vectors have no semantic meaning yet.** 
+* **At Initialization:** The embedding matrix $W_e$ is filled entirely with small, random decimal numbers (usually Gaussian noise). At this point, the vector for `" dinner"` has zero statistical relationship to food or prepare—conceptually, the model starts with a blank slate.
+* **During Pre-Training:** Every time the model processes text during training, it generates predictions and calculates an error (loss). During the backward pass (backpropagation), calculus derivatives compute how to adjust the numbers to reduce that error. The optimizer (e.g., AdamW) then nudges the specific rows of the embedding matrix.
+* **At Convergence:** Over billions of training tokens, words used in similar contexts (like `"dinner"`, `"lunch"`, and `"meal"`) have their row vectors slowly nudged in similar geometric directions in this 4,096-dimensional space, gradually building the rich, pre-existing semantic dictionary we use at inference.
 
 ```
-Row Index (Token ID)      4,096-Dimensional Vector in GPU Memory
+Row Index (Token ID)      4,096-Dimensional Vector in GPU Memory (Layer 0)
 ┌─────────┬─────────────────────────────────────────────────────────────┐
 │   40    │ [ -0.051,  +0.120,  +0.008,  ...,  -0.033,  +0.071 ]        │ ("I")
 │  1363   │ [ +0.089,  -0.014,  +0.067,  ...,  +0.002,  -0.045 ]        │ (" home")
 │  8140   │ [ -0.003,  +0.044,  -0.091,  ...,  +0.081,  +0.011 ]        │ (" dinner")
 └─────────┴─────────────────────────────────────────────────────────────┘
 ```
+
+At this stage, the vectors represent **pure context-free semantics** and contain **zero positional information**.
 
 ### Theory vs. Practice: The One-Hot Vector Myth
 
@@ -85,32 +96,30 @@ In academic textbooks, fetching row `8140` is written as multiplying a **one-hot
 
 ---
 
-## Part 6: The Word Order Problem & Why Plain Integers Fail 💥
+## Part 6: Transitioning to the Active Transformer Layers (Layer 1 and Beyond) 💥
 
-After looking up the vectors for `"I'm going home to prepare for dinner."`, we hit a roadblock: **the Transformer processes all words in parallel as a bag of vectors.** Without position markers, *"I'm going home to prepare for dinner"* looks identical to *"Dinner prepare to going home for I'm."*
+Once the raw static vectors are retrieved, they leave the passive input stage (Layer 0) and are fed into the active processing blocks of the network. 
 
-### The Obvious Question: Why not just attach a plain integer ($0, 1, 2, 3\dots$) to each word?
-Using a complex system of trigonometric rotations sounds like massive over-engineering. Why can't we just use plain integers or a simple sliding window?
+Without position markers, the Transformer’s attention mechanism processes all words in parallel as a bag of vectors. The model has no way of knowing if *"I'm going home to prepare for dinner"* is different from *"Dinner prepare to going home for I'm."*
 
-1. **Raw Integers Blow Up the Math:** Inside a neural network, word vectors are carefully kept small (between `-1.0` and `+1.0`). If you inject the number `8000` at the 8,000th word, that giant number completely drowns out the meaning of the word and breaks the network's probability math (causing gradients to drop to zero).
+### Why Plain Position Integers ($0, 1, 2, \dots$) Fail:
+1. **Raw Integers Blow Up the Math:** Inside a neural network, word vectors are kept small (between `-1.0` and `+1.0`). If you add the number `8000` at the 8,000th word, that giant number completely drowns out the semantic meaning of the word and breaks the network's probability math (causing gradients to drop to zero).
 2. **Fractions Change with Document Length:** If you divide the position by the document length (so positions stay between `0.0` and `1.0`), the distance between two adjacent words is `0.1` in a 10-word sentence, but `0.0001` in a 10,000-word contract. The model can no longer learn consistent rules of grammar.
-3. **Why Shifting Sliding-Window Numbers Break GPU Speed:** When an LLM generates an answer one word at a time, it saves the computed vectors of all previous words in memory (the **KV Cache**) so it doesn't have to recalculate them. If a word's position number changed every time a new word arrived (like counting backwards from the end of a sliding window), the entire cached history would become invalid on every single word, slowing generation down by 1,000×.
+3. **Shifting Sliding-Window Numbers Break GPU Speed:** When an LLM generates an answer one word at a time, it saves the computed vectors of all previous words in memory (the **KV Cache**) so it doesn't have to recalculate them. If a word's position number changed every time a new word arrived (like counting backwards from the end of a sliding window), the entire cached history would become invalid on every single word, slowing generation down by 1,000×.
 
 ---
 
-## Part 7: Where Position is Injected — The Core "Backbone" is Unchanged! 🛑
+## Part 7: Where Position is Actually Injected — Inside Attention! 🛑
 
-One of the most subtle, commonly confused points in modern Transformer architecture is **where** position tracking actually occurs.
+To solve these problems, modern LLMs use **Rotary Position Embeddings (RoPE)**.
 
-**Crucial Clarification: RoPE does NOT permanently modify the main input vectors entering Step 2!**
+**Crucial Clarification: RoPE is NOT a permanent addition to the model's core vector.**
 
-In earlier models like GPT-2 or the original 2017 Transformer, position **did** permanently overwrite the vector before Layer 1 by adding vectors: $$\mathbf{x}_{\text{final}} = \mathbf{x}_{\text{token}} + \mathbf{p}_{\text{pos}}$$.
-
-With RoPE, however, the raw embedding vector $\mathbf{x}_m$ enters the Transformer **completely un-rotated**. The rotation is applied only as a **temporary mathematical transform on Queries and Keys inside the attention calculation itself.**
+Instead of permanently altering the input vectors, RoPE is applied as a **temporary mathematical transform on Queries and Keys inside the attention layers.**
 
 ### The Three Vectors: Query, Key, and Value 🎯
 
-Inside the attention block, the token vector $\mathbf{x}_m$ is multiplied by three separate weight matrices to create three distinct specialized vectors:
+Inside the attention block, the Layer 0 static vector $\mathbf{x}_m$ is multiplied by three separate weight matrices to create three distinct specialized vectors:
 
 | Vector | Role | Is RoPE Applied? | Why? |
 |:---|:---|:---|:---|
@@ -118,7 +127,7 @@ Inside the attention block, the token vector $\mathbf{x}_m$ is multiplied by thr
 | **Key ($\mathbf{k}_n$)** | "What information do I contain?" | **Yes** ($\mathbf{k}_{\text{rot}}$) | Needs to know its own position ($n$) to compare against the Query's position. |
 | **Value ($\mathbf{v}_n$)** | "The actual content/payload to pass forward." | **NO (Never rotated)** | Preserves the pure semantic meaning of the word without geometric distortion. |
 
-### Why the Distinction Matters 💡
+### Why This Temporary Projection Matters 💡
 
 If we permanently rotated the token's main vector (the residual stream vector):
 1. **Value Contamination:** The Value vector $\mathbf{v}$ carries the actual factual information up to the next layer. If it were rotated, its coordinates would be warped by an angle, corrupting the semantic data passed to subsequent layers.
@@ -127,11 +136,9 @@ If we permanently rotated the token's main vector (the residual stream vector):
 
 ---
 
-## Part 8: How Rotary Position Embeddings (RoPE) Actually Work 🔄
+## Part 8: How Rotary Position Embeddings (RoPE) Work 🔄
 
-To solve all three problems at once, modern LLMs use **Rotary Position Embeddings (RoPE)**.
-
-Instead of adding a number to the vector, RoPE treats pairs of numbers in the Query and Key vectors as **2D coordinates $(x, y)$—like the hand of a clock—and rotates them by an angle.**
+RoPE treats pairs of numbers in the Query and Key vectors as **2D coordinates $(x, y)$—like the hand of a clock—and rotates them by an angle.**
 
 ```
 Position m = 0 ("I"):        ► (Pointing at 3 o'clock — 0° rotation)
@@ -166,8 +173,6 @@ Original Query/Key Vector:   [   q0,    q1,   │   q2,    q3   ]
 Rotated Query/Key Vector:    [  q0',   q1',   │  q2',   q3'   ]
 ```
 
-In actual CUDA code (like FlashAttention), this is done without building full rotation matrices. It uses a clean element-wise vector trick called `apply_rotary_emb` simultaneously across all heads in a single, parallel clock cycle.
-
 ---
 
 ## Part 9: The GPU Optimization — Precomputing the RoPE Cache ⚡
@@ -198,11 +203,13 @@ Row 8191          │ cos(8191·θ₀),...│ cos(8191·θ₁),...│...│ cos(
 
 For an 8,192-token window, this cache takes up **only ~4 megabytes of VRAM**, yet completely eliminates runtime trigonometric math! 
 
-### Why We Can't Just Precompute the Rotated 2D Vector Pairs Directly 💥
+### Why We Don't Precompute Rotated Vectors Directly 💥
 
-If the vocabulary is frozen, why don't we precompute the rotated 2D vector coordinates directly and skip the rotation math altogether? This is blocked by two fundamental barriers:
+A natural question arises: if positions are discrete, why do we store a table of **angles ($\cos, \sin$)** and calculate rotations at runtime, rather than pre-rotating the projected vectors? 
 
-1. **At Layers 2 through 32:** The vectors depend on attention context from preceding layers and are generated dynamically at runtime based on the specific sentence being processed. It is impossible to know their numbers in advance.
+The reason comes down to two clear architectural facts:
+
+1. **At Layers 2 through 32:** By Layer 2, the vectors are no longer static word embeddings. They are **dynamically rewritten** by the preceding attention layers based on the surrounding sentence context. Because these dynamic vectors do not exist until runtime, pre-rotating them in advance is mathematically impossible.
 2. **At Layer 1 (No Performance Gain):** While Layer 1 inputs start as static dictionary embeddings, they must be projected through the head weight matrices ($W_q, W_k$) into individual attention heads first. Computing the 2D rotary transform on this 128-element projected vector takes **only 1 single register clock cycle** on the GPU using the precomputed angle sines and cosines. Since memory lookups are actually the primary bottleneck on hardware, precomputing and storing fully rotated coordinates offers absolutely zero speedup, while keeping the design clean and uniform across all layers.
 
 ---
@@ -244,11 +251,11 @@ The GPU performs this element-wise vector operation across all 128 dimensions in
 
 ---
 
-## Part 11: Worked Example with Real Numbers 🧮
+## Part 11: Worked Example: Transitioning from Layer 0 to Layer 1 🧮
 
 ![Rotary Position Embeddings (RoPE) Progressing Dials](rope_dials_diagram.png)
 
-Let's see our sentence go through Step 1 and the Query/Key rotation using a simplified **4-number vector** per word, split into two 2D dials:
+Let's see our sentence go through the transition from Layer 0 (static embeddings) to Layer 1 (Head-Rotated Query/Key vectors). We use a simplified **4-number vector** per word, split into two 2D dials:
 * **Pair 1 (Fast Dial):** Rotates by $1.0\text{ radian}$ ($\approx 57.3^\circ$) per word step.
 * **Pair 2 (Slow Dial):** Rotates by $0.1\text{ radian}$ ($\approx 5.7^\circ$) per word step.
 
@@ -256,7 +263,7 @@ Let's see our sentence go through Step 1 and the Query/Key rotation using a simp
 $$x_{\text{new}} = x \cos(\alpha) - y \sin(\alpha)$$
 $$y_{\text{new}} = x \sin(\alpha) + y \cos(\alpha)$$
 
-| Position ($m$) | Token | Raw Vector Looked Up from Table | Pair 1: Fast Dial ($\alpha = m \times 1.0$) | Pair 2: Slow Dial ($\alpha = m \times 0.1$) | Final Vector Sent to Step 2 |
+| Position ($m$) | Token | Raw Vector Looked Up from Table (Layer 0) | Pair 1: Fast Dial ($\alpha = m \times 1.0$) | Pair 2: Slow Dial ($\alpha = m \times 0.1$) | Final Vector Sent to Step 2 (Layer 1) |
 |:---|:---|:---|:---|:---|:---|
 | **$m = 0$** | `"I"` | $[1.00, \; 0.00, \; 1.00, \; 0.00]$ | $(+1.000, \; +0.000)$ | $(+1.000, \; +0.000)$ | $[1.000, \; 0.000, \; 1.000, \; 0.000]$ |
 | **$m = 1$** | `"'m"` | $[0.80, \; 0.20, \; 0.50, \; 0.50]$ | $(+0.264, \; +0.781)$ | $(+0.448, \; +0.548)$ | $[0.264, \; 0.781, \; 0.448, \; 0.548]$ |
