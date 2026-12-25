@@ -256,8 +256,6 @@ Because **RoPE applies position rotation directly to Keys once**, the rotated Ke
 
 ## Part 10: Worked Example — Transitioning from Layer 0 to Layer 1 🧮
 
-![Rotary Position Embeddings (RoPE) Progressing Dials](rope_dials_diagram.png)
-
 Let's see our sentence go through the transition from Layer 0 (static embeddings) to Layer 1 (Head-Rotated Query/Key vectors). We use a simplified **4-number vector** per word, split into two 2D dials:
 * **Pair 1 (Fast Dial):** Rotates by $1.0\text{ radian}$ ($\approx 57.3^\circ$) per word step.
 * **Pair 2 (Slow Dial):** Rotates by $0.1\text{ radian}$ ($\approx 5.7^\circ$) per word step.
