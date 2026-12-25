@@ -43,6 +43,7 @@ Where the coordinates represent:
 * **$x_3 = 0.9$** (*"How much does this require a target noun/goal?"* $\rightarrow$ High)
 
 Our trained Query matrix ($W_Q$) has stabilized into two specialized question columns:
+
 $$W_Q = \begin{bmatrix} 0.1 & 0.7 \\\\ 0.9 & 0.1 \\\\ 0.2 & 0.8 \end{bmatrix}$$
 
 Multiplying the input vector by the matrix columns ($\mathbf{q} = \mathbf{x} \cdot W_Q$):
@@ -50,6 +51,7 @@ Multiplying the input vector by the matrix columns ($\mathbf{q} = \mathbf{x} \cd
 * **$q_2$ (Column 2):** $(0.8 \times 0.7) + (0.1 \times 0.1) + (0.9 \times 0.8) = \mathbf{1.29}$ (Strong signal! `"prepare"` is actively looking for its target event/noun)
 
 The resulting unrotated Query vector is:
+
 $$\mathbf{q}_{\text{prepare}} = [0.35,   1.29]$$
 
 ---
