@@ -144,16 +144,19 @@ and mask any future positions ($n > 7$):
 
 ### 5. Softmax Probability Conversion
 We pass our scaled scores through the softmax equation ($\sum e^{s_j} = 4.605$):
-* **`" home"` Softmax Weight:** $e^{0.306} / 4.605 = \mathbf{0.295 \quad (29.5\%)}$
-* **`" prepare"` Softmax Weight:** $e^{0.480} / 4.605 = \mathbf{0.351 \quad (35.1\%)}$
-* **`" dinner"` Softmax Weight:** $e^{0.489} / 4.605 = \mathbf{0.354 \quad (35.4\%)}$
+* **`" home"` Softmax Weight:** $e^{0.306} / 4.605 = \mathbf{0.295}$ (29.5%)
+* **`" prepare"` Softmax Weight:** $e^{0.480} / 4.605 = \mathbf{0.351}$ (35.1%)
+* **`" dinner"` Softmax Weight:** $e^{0.489} / 4.605 = \mathbf{0.354}$ (35.4%)
+
 
 ### 6. Blending the Unrotated Values ($\mathbf{v}_n$)
 We multiply each token's attention percentage by its unrotated Value vector and sum them up to produce the attention output ($\mathbf{z}_7$):
+
 $$\mathbf{z}_7 = 0.295 \begin{bmatrix} 0.10 \\\\ 1.00 \end{bmatrix} + 0.351 \begin{bmatrix} 0.40 \\\\ 0.80 \end{bmatrix} + 0.354 \begin{bmatrix} 0.45 \\\\ 0.55 \end{bmatrix} = \mathbf{[0.329,   0.771]}$$
 
 ### 7. The Residual Connection ($\mathbf{x}_7 + \mathbf{z}_7$)
 We add the attention output directly back to `" dinner"`'s original input vector ($\mathbf{x}_7$):
+
 $$\mathbf{x}_{7,\text{updated}} = [0.90,   0.10] + [0.329,   0.771] = \mathbf{[1.229,   0.871]}$$
 
 While `" dinner"` entered Layer 1 as a static isolated noun ($[0.90,   0.10]$), it exits the first half of Layer 1 as a context-aware entity ($[1.229,   0.871]$), having successfully absorbed the action context of `" prepare"` and the destination context of `" home"`.
