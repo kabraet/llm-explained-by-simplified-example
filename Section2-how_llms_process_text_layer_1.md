@@ -34,6 +34,7 @@ If a token only had one vector, it would be forced to search for related words u
 To see how an unpositioned Query is created, let's simplify a standard high-dimensional model down to just **3 dimensions** per vector and a **2-dimensional Query**.
 
 Let the pre-normalized input embedding for **`"prepare"`** be:
+
 $$\mathbf{x}_{\text{prepare}} = [0.8,   0.1,   0.9]$$
 
 Where the coordinates represent:
