@@ -104,7 +104,7 @@ One of the most subtle, commonly confused points in modern Transformer architect
 
 **Crucial Clarification: RoPE does NOT permanently modify the main input vectors entering Step 2!**
 
-In earlier models like GPT-2 or the original 2017 Transformer, position **did** permanently overwrite the vector before Layer 1 by adding vectors: $\mathbf{x}_{	ext{final}} = \mathbf{x}_{	ext{token}} + \mathbf{p}_{	ext{pos}}$.
+In earlier models like GPT-2 or the original 2017 Transformer, position **did** permanently overwrite the vector before Layer 1 by adding vectors: $\mathbf{x}_{\text{final}} = \mathbf{x}_{\text{token}} + \mathbf{p}_{\text{pos}}$.
 
 With RoPE, however, the raw embedding vector $\mathbf{x}_m$ enters the Transformer **completely un-rotated**. The rotation is applied only as a **temporary mathematical transform on Queries and Keys inside the attention calculation itself.**
 
@@ -114,15 +114,15 @@ Inside the attention block, the token vector $\mathbf{x}_m$ is multiplied by thr
 
 | Vector | Role | Is RoPE Applied? | Why? |
 |:---|:---|:---|:---|
-| **Query ($\mathbf{q}_m$)** | "What information am I looking for?" | **Yes** ($\mathbf{q}_{	ext{rot}}$) | Needs to know its own position ($m$) to calculate distance offsets $(m - n)$. |
-| **Key ($\mathbf{k}_n$)** | "What information do I contain?" | **Yes** ($\mathbf{k}_{	ext{rot}}$) | Needs to know its own position ($n$) to compare against the Query's position. |
+| **Query ($\mathbf{q}_m$)** | "What information am I looking for?" | **Yes** ($\mathbf{q}_{\text{rot}}$) | Needs to know its own position ($m$) to calculate distance offsets $(m - n)$. |
+| **Key ($\mathbf{k}_n$)** | "What information do I contain?" | **Yes** ($\mathbf{k}_{\text{rot}}$) | Needs to know its own position ($n$) to compare against the Query's position. |
 | **Value ($\mathbf{v}_n$)** | "The actual content/payload to pass forward." | **NO (Never rotated)** | Preserves the pure semantic meaning of the word without geometric distortion. |
 
 ### Why the Distinction Matters 💡
 
 If we permanently rotated the token's main vector (the residual stream vector):
 1. **Value Contamination:** The Value vector $\mathbf{v}$ carries the actual factual information up to the next layer. If it were rotated, its coordinates would be warped by an angle, corrupting the semantic data passed to subsequent layers.
-2. **Residual Stream Disruption:** The Transformer relies on a "highway" called the **residual connection** ($\mathbf{x} + 	ext{Layer}(\mathbf{x})$). Adding a rotated vector back into an un-rotated vector across 32 layers would scramble the representation into noise.
+2. **Residual Stream Disruption:** The Transformer relies on a "highway" called the **residual connection** ($\mathbf{x} + \text{Layer}(\mathbf{x})$). Adding a rotated vector back into an un-rotated vector across 32 layers would scramble the representation into noise.
 3. **Repeated Layer Adaptation:** In a 32-layer model like Llama, RoPE is applied **at every single layer independently**. Each layer projects a fresh Query and Key, applies the exact same rotation for position $m$, computes the attention scores, and then discards the rotated Query and Key.
 
 ---
@@ -141,13 +141,13 @@ Position m = 2 (" going"):   ↑ (Rotated by 2 steps of θ)
 
 ### Why Rotation is Mathematically Special
 1. **The Vector Never Grows or Shrinks:** Rotating a clock hand changes its direction, not its length. Whether you are at word 5 or word 50,000, the numbers stay cleanly between `-1.0` and `+1.0`.
-2. **Cache-Friendly Relative Distance:** Word #5 gets rotated by $5	heta$ and cached permanently in the KV Cache. Word #7 gets rotated by $7	heta$. When the attention layer compares them using a dot product, only the **angle difference between them** matters:
-   $$7	heta - 5	heta = (7 - 5)	heta = 2	heta$$
+2. **Cache-Friendly Relative Distance:** Word #5 gets rotated by $5\theta$ and cached permanently in the KV Cache. Word #7 gets rotated by $7\theta$. When the attention layer compares them using a dot product, only the **angle difference between them** matters:
+   $$7\theta - 5\theta = (7 - 5)\theta = 2\theta$$
    The absolute numbers cancel out! The model sees that the words are **2 steps apart**, without ever invalidating its memory cache.
 
 ### Multiple Frequencies: Like Digits in a Multi-Digit Number
 If you only had one clock hand, it would wrap around after $360^\circ$ and repeat itself. So RoPE splits a Query/Key vector into **64 pairs of coordinates** (for a standard 128-dimensional head), each acting as a gear turning at a different speed:
-* **Fast Gears (like the "Ones" digit):** Spin rapidly on every word to track immediate neighbors (adjective $	o$ noun).
+* **Fast Gears (like the "Ones" digit):** Spin rapidly on every word to track immediate neighbors (adjective $\to$ noun).
 * **Medium Gears (like the "Hundreds" digit):** Turn slowly across sentences and paragraphs.
 * **Ultra-Slow Gears (like the "Millions" digit):** Barely move over 100,000 words, ensuring no two positions in a book ever collide.
 
@@ -170,17 +170,93 @@ In actual CUDA code (like FlashAttention), this is done without building full ro
 
 ---
 
-## Part 9: Worked Example with Real Numbers 🧮
+## Part 9: The GPU Optimization — Precomputing the RoPE Cache ⚡
+
+Trigonometric functions like $\sin()$ and $\cos()$ are extremely expensive to calculate dynamically on a processor. Computing these transcendental functions on the fly for every single token, across 32 layers and 32 heads, would bottleneck the GPU.
+
+Instead, modern engines use **Precomputation**. When the model boots up, it calculates a static 2D lookup table in GPU High-Bandwidth Memory (VRAM) called the **RoPE Cache**:
+
+$$\text{cos\_cache} \in \mathbb{R}^{\text{Max\_Seq\_Len} \times d_{\text{head}}}$$
+$$\text{sin\_cache} \in \mathbb{R}^{\text{Max\_Seq\_Len} \times d_{\text{head}}}$$
+
+### What the RoPE Cache Table Looks Like in Memory 🗄️
+
+For a head dimension $d_{\text{head}} = 128$, the table holds 128 precomputed values (64 duplicated cosine/sine values) for every possible position $m$ up to the context window limit (e.g., 8,192):
+
+```
+Position (Row m)          Columns: 128 precomputed values per position
+                     Pair 0 (θ₀)           Pair 1 (θ₁)           Pair 63 (θ₆₃)
+                  ┌─────────────────┬─────────────────┬───┬─────────────────┐
+Row 0   (Token 0) │ cos(0),  cos(0) │ cos(0),  cos(0) │...│ cos(0),  cos(0) │
+Row 1   (Token 1) │ cos(θ₀), cos(θ₀)│ cos(θ₁), cos(θ₁)│...│ cos(θ₆₃),cos(θ₆₃)│
+  ...             │       ...       │       ...       │...│       ...       │
+Row 542 (Tok 542) │ cos(542·θ₀),... │ cos(542·θ₁),... │...│ cos(542·θ₆₃),...│
+  ...             │       ...       │       ...       │...│       ...       │
+Row 8191          │ cos(8191·θ₀),...│ cos(8191·θ₁),...│...│ cos(8191·θ₆₃),..│
+                  └─────────────────┴─────────────────┴───┴─────────────────┘
+```
+
+For an 8,192-token window, this cache takes up **only ~4 megabytes of VRAM**, yet completely eliminates runtime trigonometric math! 
+
+### Why We Can't Just Precompute the Rotated 2D Vector Pairs Directly 💥
+
+If the vocabulary is frozen, why don't we precompute the rotated 2D vector coordinates directly and skip the rotation math altogether? This is blocked by two fundamental barriers:
+
+1. **At Layers 2 through 32:** The vectors depend on attention context from preceding layers and are generated dynamically at runtime based on the specific sentence being processed. It is impossible to know their numbers in advance.
+2. **At Layer 1 (Combinatorial Explosion):** Storing a rotated vector for every word in the vocabulary at every possible position would require storing a unique vector for every combination of Token $\times$ Position:
+   $$\text{Table Size} = \text{Vocabulary Size } (V) \times \text{Context Length } (L) \times \text{Vector Dimension } (d)$$
+   For Llama 3 8B with $V=128,256$ and a $128\text{k}$ context, this table would require **137 Terabytes of GPU memory** to store! By precomputing only the **angles ($\cos, \sin$)**, we achieve infinite flexibility across all 32 layers for just a few megabytes of VRAM.
+
+---
+
+## Part 10: The Vector Mathematics Behind `apply_rotary_emb` 💻
+
+Let's look at the mathematical trick that translates 2D matrix rotations into simple, parallelized element-wise array operations.
+
+The standard 2D rotation formula for coordinates $(x_0, x_1)$ rotated by angle $\alpha$ can be split into two separate parts:
+
+$$\begin{pmatrix} x_0' \\ x_1' \end{pmatrix} = \begin{pmatrix} x_0 \cos\alpha - x_1 \sin\alpha \\ x_0 \sin\alpha + x_1 \cos\alpha \end{pmatrix} = \underbrace{\begin{pmatrix} x_0 \\ x_1 \end{pmatrix} \odot \cos\alpha}_{\text{Original vector} \times \cos} + \underbrace{\begin{pmatrix} -x_1 \\ x_0 \end{pmatrix} \odot \sin\alpha}_{\text{Rotated-by-90° vector} \times \sin}$$
+
+When generalized across the entire 128-element Query/Key array, this is written as:
+$$\mathbf{x}' = (\mathbf{x} \odot \cos\mathbf{\Theta}) + (\text{rotate\_half}(\mathbf{x}) \odot \sin\mathbf{\Theta})$$
+
+* **$\odot$** represents simple element-wise multiplication.
+* **`rotate_half`** splits the vector in half, negates the second half, and swaps them: it maps $(a, b)$ to $(-b, a)$.
+
+### The PyTorch Implementation
+Here is the actual implementation used in production deep learning models like LLaMA, Mistral, and Hugging Face Transformers:
+
+```python
+import torch
+
+def rotate_half(x: torch.Tensor) -> torch.Tensor:
+    # Splits the vector in half, flips the sign of the second half, and swaps their order
+    x1 = x[..., : x.shape[-1] // 2]
+    x2 = x[..., x.shape[-1] // 2 :]
+    return torch.cat((-x2, x1), dim=-1)
+
+def apply_rotary_emb(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    # x: [batch_size, num_heads, seq_len, head_dim]
+    # cos: [seq_len, head_dim]
+    # sin: [seq_len, head_dim]
+    return (x * cos) + (rotate_half(x) * sin)
+```
+
+The GPU performs this element-wise vector operation across all 128 dimensions in parallel in **a single, branchless register clock cycle**, making it incredibly fast.
+
+---
+
+## Part 11: Worked Example with Real Numbers 🧮
 
 Let's see our sentence go through Step 1 and the Query/Key rotation using a simplified **4-number vector** per word, split into two 2D dials:
-* **Pair 1 (Fast Dial):** Rotates by $1.0	ext{ radian}$ ($pprox 57.3^\circ$) per word step.
-* **Pair 2 (Slow Dial):** Rotates by $0.1	ext{ radian}$ ($pprox 5.7^\circ$) per word step.
+* **Pair 1 (Fast Dial):** Rotates by $1.0\text{ radian}$ ($\approx 57.3^\circ$) per word step.
+* **Pair 2 (Slow Dial):** Rotates by $0.1\text{ radian}$ ($\approx 5.7^\circ$) per word step.
 
-**The Rotation Formula for any 2D pair $(x, y)$ at angle $lpha = m \cdot 	heta$:**
-$$x_{	ext{new}} = x \cos(lpha) - y \sin(lpha)$$
-$$y_{	ext{new}} = x \sin(lpha) + y \cos(lpha)$$
+**The Rotation Formula for any 2D pair $(x, y)$ at angle $\alpha = m \cdot \theta$:**
+$$x_{\text{new}} = x \cos(\alpha) - y \sin(\alpha)$$
+$$y_{\text{new}} = x \sin(\alpha) + y \cos(\alpha)$$
 
-| Position ($m$) | Token | Raw Vector Looked Up from Table | Pair 1: Fast Dial ($lpha = m 	imes 1.0$) | Pair 2: Slow Dial ($lpha = m 	imes 0.1$) | Final Vector Sent to Step 2 |
+| Position ($m$) | Token | Raw Vector Looked Up from Table | Pair 1: Fast Dial ($\alpha = m \times 1.0$) | Pair 2: Slow Dial ($\alpha = m \times 0.1$) | Final Vector Sent to Step 2 |
 |:---|:---|:---|:---|:---|:---|
 | **$m = 0$** | `"I"` | $[1.00, \; 0.00, \; 1.00, \; 0.00]$ | $(+1.000, \; +0.000)$ | $(+1.000, \; +0.000)$ | $[1.000, \; 0.000, \; 1.000, \; 0.000]$ |
 | **$m = 1$** | `"'m"` | $[0.80, \; 0.20, \; 0.50, \; 0.50]$ | $(+0.264, \; +0.781)$ | $(+0.448, \; +0.548)$ | $[0.264, \; 0.781, \; 0.448, \; 0.548]$ |
@@ -191,7 +267,7 @@ $$y_{	ext{new}} = x \sin(lpha) + y \cos(lpha)$$
 
 ---
 
-## Part 10: An Architectural Critique — Mixing Distance with Meaning 🧠
+## Part 12: An Architectural Critique — Mixing Distance with Meaning 🧠
 
 Looking deeply at how Transformers handle position reveals a fundamental quirk of modern AI: **Transformers have no separate RAM or variable memory.**
 
