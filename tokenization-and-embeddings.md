@@ -104,7 +104,7 @@ One of the most subtle, commonly confused points in modern Transformer architect
 
 **Crucial Clarification: RoPE does NOT permanently modify the main input vectors entering Step 2!**
 
-In earlier models like GPT-2 or the original 2017 Transformer, position **did** permanently overwrite the vector before Layer 1 by adding vectors: $\mathbf{x}_{\text{final}} = \mathbf{x}_{\text{token}} + \mathbf{p}_{\text{pos}}$.
+In earlier models like GPT-2 or the original 2017 Transformer, position **did** permanently overwrite the vector before Layer 1 by adding vectors: $$\mathbf{x}_{\text{final}} = \mathbf{x}_{\text{token}} + \mathbf{p}_{\text{pos}}$$.
 
 With RoPE, however, the raw embedding vector $\mathbf{x}_m$ enters the Transformer **completely un-rotated**. The rotation is applied only as a **temporary mathematical transform on Queries and Keys inside the attention calculation itself.**
 
@@ -176,8 +176,8 @@ Trigonometric functions like $\sin()$ and $\cos()$ are extremely expensive to ca
 
 Instead, modern engines use **Precomputation**. When the model boots up, it calculates a static 2D lookup table in GPU High-Bandwidth Memory (VRAM) called the **RoPE Cache**:
 
-$$\text{cos\_cache} \in \mathbb{R}^{\text{Max\_Seq\_Len} \times d_{\text{head}}}$$
-$$\text{sin\_cache} \in \mathbb{R}^{\text{Max\_Seq\_Len} \times d_{\text{head}}}$$
+$$\text{cos-cache} \in \mathbb{R}^{\text{Max-Seq-Len} \times d_{\text{head}}}$$
+$$\text{sin-cache} \in \mathbb{R}^{\text{Max-Seq-Len} \times d_{\text{head}}}$$
 
 ### What the RoPE Cache Table Looks Like in Memory 🗄️
 
@@ -247,6 +247,8 @@ The GPU performs this element-wise vector operation across all 128 dimensions in
 ---
 
 ## Part 11: Worked Example with Real Numbers 🧮
+
+*(Refer to 'rope_dials_diagram.png' in the working directory to see a visual diagram of these progressing dials with circles and hands)*
 
 Let's see our sentence go through Step 1 and the Query/Key rotation using a simplified **4-number vector** per word, split into two 2D dials:
 * **Pair 1 (Fast Dial):** Rotates by $1.0\text{ radian}$ ($\approx 57.3^\circ$) per word step.
