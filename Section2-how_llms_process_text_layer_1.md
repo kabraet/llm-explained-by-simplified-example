@@ -137,9 +137,9 @@ $$\sqrt{d_k} = \sqrt{2} \approx 1.414$$
 
 and mask any future positions ($n > 7$):
 
-* **`" home"` ($n=3$):** $(-0.808 \times -0.734) + (-0.409 \times 0.393) = 0.432 \quad \xrightarrow{\div 1.414} \quad \mathbf{+0.306}$ (Allowed)
-* **`" prepare"` ($n=5$):** $(-0.808 \times -0.864) + (-0.409 \times 0.046) = 0.679 \quad \xrightarrow{\div 1.414} \quad \mathbf{+0.480}$ (Allowed)
-* **`" dinner"` ($n=7$):** $(-0.808 \times -0.602) + (-0.409 \times -0.503) = 0.692 \quad \xrightarrow{\div 1.414} \quad \mathbf{+0.489}$ (Allowed)
+* **`" home"` ($n=3$):** $(-0.808 \times -0.734) + (-0.409 \times 0.393) = 0.432 \quad \div 1.414 \rightarrow \quad \mathbf{+0.306}$ (Allowed)
+* **`" prepare"` ($n=5$):** $(-0.808 \times -0.864) + (-0.409 \times 0.046) = 0.679 \quad \div 1.414 \rightarrow \quad \mathbf{+0.480}$ (Allowed)
+* **`" dinner"` ($n=7$):** $(-0.808 \times -0.602) + (-0.409 \times -0.503) = 0.692 \quad \div 1.414 \rightarrow \quad \mathbf{+0.489}$ (Allowed)
 * **`"."` ($n=8$):** Future token is causally masked out $\rightarrow$ $\mathbf{-\infty}$
 
 ### 5. Softmax Probability Conversion
