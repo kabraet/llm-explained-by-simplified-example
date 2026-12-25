@@ -34,7 +34,7 @@ If a token only had one vector, it would be forced to search for related words u
 To see how an unpositioned Query is created, let's simplify a standard high-dimensional model down to just **3 dimensions** per vector and a **2-dimensional Query**.
 
 Let the pre-normalized input embedding for **`"prepare"`** be:
-$$\mathbf{x}_{\text{prepare}} = [0.8, \; 0.1, \; 0.9]$$
+$$\mathbf{x}_{\text{prepare}} = [0.8,   0.1,   0.9]$$
 
 Where the coordinates represent:
 * **$x_1 = 0.8$** (*"How much is this a verb?"* $\rightarrow$ High)
@@ -42,14 +42,14 @@ Where the coordinates represent:
 * **$x_3 = 0.9$** (*"How much does this require a target noun/goal?"* $\rightarrow$ High)
 
 Our trained Query matrix ($W_Q$) has stabilized into two specialized question columns:
-$$W_Q = \begin{bmatrix} 0.1 & 0.7 \\ 0.9 & 0.1 \\ 0.2 & 0.8 \end{bmatrix}$$
+$$W_Q = \begin{bmatrix} 0.1 & 0.7 \\\\ 0.9 & 0.1 \\\\ 0.2 & 0.8 \end{bmatrix}$$
 
 Multiplying the input vector by the matrix columns ($\mathbf{q} = \mathbf{x} \cdot W_Q$):
 * **$q_1$ (Column 1):** $(0.8 \times 0.1) + (0.1 \times 0.9) + (0.9 \times 0.2) = \mathbf{0.35}$ (Weak signal; `"prepare"` is not looking for a location)
 * **$q_2$ (Column 2):** $(0.8 \times 0.7) + (0.1 \times 0.1) + (0.9 \times 0.8) = \mathbf{1.29}$ (Strong signal! `"prepare"` is actively looking for its target event/noun)
 
 The resulting unrotated Query vector is:
-$$\mathbf{q}_{\text{prepare}} = [0.35, \; 1.29]$$
+$$\mathbf{q}_{\text{prepare}} = [0.35,   1.29]$$
 
 ---
 
@@ -91,20 +91,20 @@ For this hand-verifiable walkthrough, we'll use a **2D head dimension** ($d_{\te
 
 ### 1. Input Embeddings ($\mathbf{x}_n$)
 The four tokens we will watch are represented by these static Layer 0 inputs:
-* **`" home"` ($n=3$):** $\mathbf{x}_3 = [0.20, \; 0.90]$
-* **`" prepare"` ($n=5$):** $\mathbf{x}_5 = [0.80, \; 0.40]$
-* **`" dinner"` ($n=7$):** $\mathbf{x}_7 = [0.90, \; 0.10]$
-* **`"."` ($n=8$):** $\mathbf{x}_8 = [0.10, \; 0.10]$
+* **`" home"` ($n=3$):** $\mathbf{x}_3 = [0.20,   0.90]$
+* **`" prepare"` ($n=5$):** $\mathbf{x}_5 = [0.80,   0.40]$
+* **`" dinner"` ($n=7$):** $\mathbf{x}_7 = [0.90,   0.10]$
+* **`"."` ($n=8$):** $\mathbf{x}_8 = [0.10,   0.10]$
 
 ### 2. Projecting Q, K, and V
 Using our learned weight matrices, we project the tokens to get the Query for the active token (`" dinner"`) and the Keys/Values for all context tokens:
-* **Query ($\mathbf{q}_7$):** $\mathbf{x}_7 \cdot W_Q = \mathbf{[0.90, \; 0.10]}$
-* **Key (`" home"`):** $\mathbf{k}_3 = \mathbf{[0.34, \; 0.76]}$
-* **Key (`" prepare"`):** $\mathbf{k}_5 = \mathbf{[0.72, \; 0.48]}$
-* **Key (`" dinner"`):** $\mathbf{k}_7 = \mathbf{[0.74, \; 0.26]}$
-* **Value (`" home"`):** $\mathbf{v}_3 = \mathbf{[0.10, \; 1.00]}$
-* **Value (`" prepare"`):** $\mathbf{v}_5 = \mathbf{[0.40, \; 0.80]}$
-* **Value (`" dinner"`):** $\mathbf{v}_7 = \mathbf{[0.45, \; 0.55]}$
+* **Query ($\mathbf{q}_7$):** $\mathbf{x}_7 \cdot W_Q = \mathbf{[0.90,   0.10]}$
+* **Key (`" home"`):** $\mathbf{k}_3 = \mathbf{[0.34,   0.76]}$
+* **Key (`" prepare"`):** $\mathbf{k}_5 = \mathbf{[0.72,   0.48]}$
+* **Key (`" dinner"`):** $\mathbf{k}_7 = \mathbf{[0.74,   0.26]}$
+* **Value (`" home"`):** $\mathbf{v}_3 = \mathbf{[0.10,   1.00]}$
+* **Value (`" prepare"`):** $\mathbf{v}_5 = \mathbf{[0.40,   0.80]}$
+* **Value (`" dinner"`):** $\mathbf{v}_7 = \mathbf{[0.45,   0.55]}$
 
 ### 3. Applying RoPE Rotation
 We rotate the Queries and Keys by their position angles ($\alpha = p \times 0.5 \text{ rad}$):
@@ -112,11 +112,11 @@ We rotate the Queries and Keys by their position angles ($\alpha = p \times 0.5 
 * **Active Query ($\mathbf{q}_{7,\text{rot}}$) at Step 7 ($\alpha = 3.5 \text{ rad}$):**
   $$x_{\text{rot}} = 0.90 \cos(3.5) - 0.10 \sin(3.5) = -0.808$$
   $$y_{\text{rot}} = 0.90 \sin(3.5) + 0.10 \cos(3.5) = -0.409$$
-  $$\mathbf{q}_{7,\text{rot}} = \mathbf{[-0.808, \; -0.409]}$$
+  $$\mathbf{q}_{7,\text{rot}} = \mathbf{[-0.808,   -0.409]}$$
 
-* **Key ($\mathbf{k}_{3,\text{rot}}$) at Step 3 ($\alpha = 1.5 \text{ rad}$):** $\mathbf{k}_{3,\text{rot}} = \mathbf{[-0.734, \; +0.393]}$
-* **Key ($\mathbf{k}_{5,\text{rot}}$) at Step 5 ($\alpha = 2.5 \text{ rad}$):** $\mathbf{k}_{5,\text{rot}} = \mathbf{[-0.864, \; +0.046]}$
-* **Key ($\mathbf{k}_{7,\text{rot}}$) at Step 7 ($\alpha = 3.5 \text{ rad}$):** $\mathbf{k}_{7,\text{rot}} = \mathbf{[-0.602, \; -0.503]}$
+* **Key ($\mathbf{k}_{3,\text{rot}}$) at Step 3 ($\alpha = 1.5 \text{ rad}$):** $\mathbf{k}_{3,\text{rot}} = \mathbf{[-0.734,   +0.393]}$
+* **Key ($\mathbf{k}_{5,\text{rot}}$) at Step 5 ($\alpha = 2.5 \text{ rad}$):** $\mathbf{k}_{5,\text{rot}} = \mathbf{[-0.864,   +0.046]}$
+* **Key ($\mathbf{k}_{7,\text{rot}}$) at Step 7 ($\alpha = 3.5 \text{ rad}$):** $\mathbf{k}_{7,\text{rot}} = \mathbf{[-0.602,   -0.503]}$
 
 *(Note: Value vectors $\mathbf{v}_3$, $\mathbf{v}_5$, and $\mathbf{v}_7$ bypass RoPE entirely, retaining their pristine semantic coordinates.)*
 
@@ -136,13 +136,13 @@ We pass our scaled scores through the softmax equation ($\sum e^{s_j} = 4.605$):
 
 ### 6. Blending the Unrotated Values ($\mathbf{v}_n$)
 We multiply each token's attention percentage by its unrotated Value vector and sum them up to produce the attention output ($\mathbf{z}_7$):
-$$\mathbf{z}_7 = 0.295 \begin{bmatrix} 0.10 \\ 1.00 \end{bmatrix} + 0.351 \begin{bmatrix} 0.40 \\ 0.80 \end{bmatrix} + 0.354 \begin{bmatrix} 0.45 \\ 0.55 \end{bmatrix} = \mathbf{[0.329, \; 0.771]}$$
+$$\mathbf{z}_7 = 0.295 \begin{bmatrix} 0.10 \\\\ 1.00 \end{bmatrix} + 0.351 \begin{bmatrix} 0.40 \\\\ 0.80 \end{bmatrix} + 0.354 \begin{bmatrix} 0.45 \\\\ 0.55 \end{bmatrix} = \mathbf{[0.329,   0.771]}$$
 
 ### 7. The Residual Connection ($\mathbf{x}_7 + \mathbf{z}_7$)
 We add the attention output directly back to `" dinner"`'s original input vector ($\mathbf{x}_7$):
-$$\mathbf{x}_{7,\text{updated}} = [0.90, \; 0.10] + [0.329, \; 0.771] = \mathbf{[1.229, \; 0.871]}$$
+$$\mathbf{x}_{7,\text{updated}} = [0.90,   0.10] + [0.329,   0.771] = \mathbf{[1.229,   0.871]}$$
 
-While `" dinner"` entered Layer 1 as a static isolated noun ($[0.90, \; 0.10]$), it exits the first half of Layer 1 as a context-aware entity ($[1.229, \; 0.871]$), having successfully absorbed the action context of `" prepare"` and the destination context of `" home"`.
+While `" dinner"` entered Layer 1 as a static isolated noun ($[0.90,   0.10]$), it exits the first half of Layer 1 as a context-aware entity ($[1.229,   0.871]$), having successfully absorbed the action context of `" prepare"` and the destination context of `" home"`.
 
 ---
 
