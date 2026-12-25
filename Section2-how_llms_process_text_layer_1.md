@@ -113,18 +113,29 @@ Using our learned weight matrices, we project the tokens to get the Query for th
 We rotate the Queries and Keys by their position angles ($\alpha = p \times 0.5 \text{ rad}$):
 
 * **Active Query ($\mathbf{q}_{7,\text{rot}}$) at Step 7 ($\alpha = 3.5 \text{ rad}$):**
-  $$x_{\text{rot}} = 0.90 \cos(3.5) - 0.10 \sin(3.5) = -0.808$$
-  $$y_{\text{rot}} = 0.90 \sin(3.5) + 0.10 \cos(3.5) = -0.409$$
-  $$\mathbf{q}_{7,\text{rot}} = \mathbf{[-0.808,   -0.409]}$$
+
+$$x_{\text{rot}} = 0.90 \cos(3.5) - 0.10 \sin(3.5) = -0.808$$
+
+$$y_{\text{rot}} = 0.90 \sin(3.5) + 0.10 \cos(3.5) = -0.409$$
+
+$$\mathbf{q}_{7,\text{rot}} = \mathbf{[-0.808,   -0.409]}$$
 
 * **Key ($\mathbf{k}_{3,\text{rot}}$) at Step 3 ($\alpha = 1.5 \text{ rad}$):** $\mathbf{k}_{3,\text{rot}} = \mathbf{[-0.734,   +0.393]}$
 * **Key ($\mathbf{k}_{5,\text{rot}}$) at Step 5 ($\alpha = 2.5 \text{ rad}$):** $\mathbf{k}_{5,\text{rot}} = \mathbf{[-0.864,   +0.046]}$
 * **Key ($\mathbf{k}_{7,\text{rot}}$) at Step 7 ($\alpha = 3.5 \text{ rad}$):** $\mathbf{k}_{7,\text{rot}} = \mathbf{[-0.602,   -0.503]}$
 
-*(Note: Value vectors $\mathbf{v}_3$, $\mathbf{v}_5$, and $\mathbf{v}_7$ bypass RoPE entirely, retaining their pristine semantic coordinates.)*
+(Note: Value vectors $\mathbf{v}_3$, $\mathbf{v}_5$, and $\mathbf{v}_7$ bypass RoPE entirely, retaining their pristine semantic coordinates.)
 
 ### 4. Attention Dot Products & Causal Masking
-We calculate the raw compatibility scores ( $S = \mathbf{q}_{7,\text{rot}} \cdot \mathbf{k}_{n,\text{rot}}$ ), divide by the head scale factor ( $\sqrt{d_k} = \sqrt{2} \approx 1.414$ ), and mask any future positions ($n > 7$):
+We calculate the raw compatibility scores:
+
+$$S = \mathbf{q}_{7,\text{rot}} \cdot \mathbf{k}_{n,\text{rot}}$$
+
+divide by the head scale factor:
+
+$$\sqrt{d_k} = \sqrt{2} \approx 1.414$$
+
+and mask any future positions ($n > 7$):
 
 * **`" home"` ($n=3$):** $(-0.808 \times -0.734) + (-0.409 \times 0.393) = 0.432 \quad \xrightarrow{\div 1.414} \quad \mathbf{+0.306}$ (Allowed)
 * **`" prepare"` ($n=5$):** $(-0.808 \times -0.864) + (-0.409 \times 0.046) = 0.679 \quad \xrightarrow{\div 1.414} \quad \mathbf{+0.480}$ (Allowed)
