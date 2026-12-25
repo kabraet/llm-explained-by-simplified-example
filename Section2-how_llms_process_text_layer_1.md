@@ -124,7 +124,7 @@ We rotate the Queries and Keys by their position angles ($\alpha = p \times 0.5 
 *(Note: Value vectors $\mathbf{v}_3$, $\mathbf{v}_5$, and $\mathbf{v}_7$ bypass RoPE entirely, retaining their pristine semantic coordinates.)*
 
 ### 4. Attention Dot Products & Causal Masking
-We calculate the raw compatibility scores ($S = \mathbf{q}_{7,\text{rot}} \cdot \mathbf{k}_{n,\text{rot}}$), divide by the head scale factor ($\sqrt{d_k} = \sqrt{2} \approx 1.414$), and mask any future positions ($n > 7$):
+We calculate the raw compatibility scores ( $S = \mathbf{q}_{7,\text{rot}} \cdot \mathbf{k}_{n,\text{rot}}$ ), divide by the head scale factor ( $\sqrt{d_k} = \sqrt{2} \approx 1.414$ ), and mask any future positions ($n > 7$):
 
 * **`" home"` ($n=3$):** $(-0.808 \times -0.734) + (-0.409 \times 0.393) = 0.432 \quad \xrightarrow{\div 1.414} \quad \mathbf{+0.306}$ (Allowed)
 * **`" prepare"` ($n=5$):** $(-0.808 \times -0.864) + (-0.409 \times 0.046) = 0.679 \quad \xrightarrow{\div 1.414} \quad \mathbf{+0.480}$ (Allowed)
