@@ -460,6 +460,28 @@ $$\mathbf{x}_{7,\text{updated}} = [0.90,   0.10] + [0.329,   0.771] = \mathbf{[1
 
 While `" dinner"` entered Layer 1 as a static isolated noun ($[0.90,   0.10]$), it exits the first half of Layer 1 as a context-aware entity ($[1.229,   0.871]$), having successfully absorbed the action context of `" prepare"` and the destination context of `" home"`.
 
+## The Residual Connection: Updating Without Overwriting 🛡️
+
+At the conclusion of the Multi-Head Attention block in Layer 1, the model performs an element-wise addition:
+
+$$\mathbf{x}_{\text{mid}} = \mathbf{x}_{\text{in}} + \mathbf{z}_{\text{attn}}$$
+
+Where:
+* $\mathbf{x}_{\text{in}} \in \mathbb{R}^{4096}$ is the original token embedding entering Layer 1.
+* $\mathbf{z}_{\text{attn}} = \text{Concat}(\text{head}_1, \dots, \text{head}_{32}) W_O \in \mathbb{R}^{4096}$ is the contextual update.
+
+---
+
+### Why Not Just Use the Attention Output Directly? 🛑
+
+If the network only passed $\mathbf{z}_{\text{attn}}$ forward, the token vector would consist entirely of a blended average of *other words' Value vectors*. The model would risk losing the core identity of the current token itself!
+
+The residual connection treats attention not as an overwriter, but as an **additive modification**:
+
+1. **Preserving Identity:** The original dictionary meaning of the token from Layer 0 remains intact as the foundation.
+2. **Injecting Context:** The attention block acts as a research assistant, gathering situational clues (e.g., clarifying whether *"apple"* refers to the fruit or the corporation) and adding them as a contextual delta ($\Delta \mathbf{x}$).
+3. **The Unbroken Gradient Highway:** Mathematically, the shortcut provides an unobstructed gradient path during training, ensuring earlier token embeddings can receive direct error signals without attenuation.
+
 ---
 
 ## Part 12: An Architectural Critique — Mixing Distance with Meaning 🧠
