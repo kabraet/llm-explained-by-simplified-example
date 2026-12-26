@@ -67,6 +67,16 @@ These vectors act like an information retrieval system or a library search:
 ### Why One Vector Isn't Enough:
 If a token only had one vector, it would be forced to search for related words using the exact same coordinates that define its own content. Separating them into three personas allows a word to have an active searching persona ($\mathbf{q}$), a passive descriptive persona ($\mathbf{k}$), and an untouched payload persona ($\mathbf{v}$).
 
+### The Functional Synergy: How Q and K Work Together 🤝
+
+While Q, K, and V are defined individually, **Query and Key act as a unified matchmaking engine.** 
+
+Together, their job is to measure exactly how relevant a past token is to the current token for predicting what comes next. This relevance is determined by two factors:
+1. **Semantic Relevance:** Do the meanings of the two tokens align? (e.g., does a seeking verb find its target noun?)
+2. **Positional Relevance:** How far apart are they? (e.g., is the adjective immediately next to the noun?)
+
+By multiplying the rotated Query of the current word with the rotated Keys of past words, the model calculates a mathematically precise "relevance score" that perfectly balances what the word means with where it sits in the sentence.
+
 ---
 
 ## Part 4: Linear Projection — A Numerical 3D Toy Example 🧮
