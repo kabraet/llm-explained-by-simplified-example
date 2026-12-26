@@ -233,6 +233,44 @@ Think of RoPE as providing a fixed, 64-key piano keyboard ranging from high-pitc
 
 Through gradient descent, the model naturally discovers the optimal mapping between semantic word features and the geometric frequencies of the positional canvas.
 
+## The "Equalizer" Effect: How Learned Amplitudes Steer RoPE Frequencies 🎛️
+
+A common question when studying Rotary Position Embeddings is:  
+*If every attention head receives the exact same fixed frequencies ($\theta_0$ to $\theta_{63}$), how do different heads manage to specialize in completely different distances?*
+
+The answer lies in **learned vector amplitude**. 
+
+While RoPE frequencies are immutable geometric constants, the projection matrices ($W_Q$ and $W_K$) act as an **audio graphic equalizer**, turning the volume up or down on specific frequency bands to match the head's intended linguistic job.
+
+---
+
+### 1. The Mathematical Volume Knob 🧮
+
+Recall that when calculating the attention score between token $m$ (Query) and token $n$ (Key), the total dot product is the sum across all 64 coordinate pairs:
+
+$$\text{Score}(m, n) = \sum_{j=0}^{63} \underbrace{\|\mathbf{q}_{\text{pair } j}\| \cdot \|\mathbf{k}_{\text{pair } j}\|}_{\text{Learned Amplitude } (A_j)} \cdot \underbrace{\cos\big((m - n)\theta_j\big)}_{\text{Fixed RoPE Rotation}}$$
+
+* **The Rotation Term $\cos((m - n)\theta_j)$:** Provides the rhythmic positional oscillation at frequency $\theta_j$.
+* **The Amplitude Term $A_j$:** Represents how much numerical energy the projection matrices $W_Q$ and $W_K$ assign to pair $j$. If $A_j \approx 0$, that entire frequency dial is silenced.
+
+---
+
+### 2. How Specialization Emerges via Frequency Filtering 🔍
+
+| Head Specialization | Target Distance | Amplitude Profile ($A_j$) | Behavioral Result |
+|---|---|---|---|
+| **Local Grammar & Syntax** | $1 - 3$ tokens | **High on early pairs ($j = 0 \dots 15$)**<br>Near-zero on late pairs | Sharp, rapid decay. Creates unmistakable contrast between adjacent positions ($n-1$ vs $n-2$) while suppressing distant noise. |
+| **Clause & Phrase Structuring** | $10 - 50$ tokens | **High on middle pairs ($j = 16 \dots 45$)**<br>Dampened on extremes | Resonates smoothly across clauses without suffering from rapid local oscillations. |
+| **Long-Range Entity & Topic Tracking** | Hundreds to thousands of tokens | **High on late pairs ($j = 46 \dots 63$)**<br>Silenced on early pairs | The score barely decays over large distances, allowing pure semantic matching across paragraphs. |
+
+---
+
+### 3. Key Takeaway 📌
+
+> **RoPE provides the piano keys; $W_Q$ and $W_K$ decide which chords to strike.**  
+> An attention head does not need a custom positional mechanism to specialize. By learning to project high magnitudes into fast-rotating dimensions and suppressing slow ones, a head naturally turns itself into a localized grammatical sensor.
+
+
 ---
 
 ## Part 7: The Vector Mathematics Behind `apply_rotary_emb` 💻
