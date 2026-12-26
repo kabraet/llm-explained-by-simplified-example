@@ -208,6 +208,30 @@ Original Query/Key Vector:   [   q0,    q1,   │   q2,    q3   ]
                                  ▼      ▼         ▼      ▼
 Rotated Query/Key Vector:    [  q0',   q1',   │  q2',   q3'   ]
 ```
+### Rotating 128 Dimensions: 64 Geometric Clocks ⏰
+
+A 128-dimensional Query or Key vector is rotated by dividing it into **64 independent 2D coordinate pairs**:
+
+$$\mathbf{v} = \underbrace{(d_0, d_1)}_{\text{Pair 0}}, \; \underbrace{(d_2, d_3)}_{\text{Pair 1}}, \; \dots, \; \underbrace{(d_{126}, d_{127})}_{\text{Pair 63}}$$
+
+At token position $m$, each pair $i$ is multiplied by a $2 \times 2$ rotation matrix with angle $\alpha_i = m \cdot \theta_i$:
+
+$$\begin{pmatrix} d'_{2i} \\ d'_{2i+1} \end{pmatrix} = \begin{pmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{pmatrix} \begin{pmatrix} d_{2i} \\ d_{2i+1} \end{pmatrix}$$
+
+#### The Multi-Frequency Gearbox
+* **Fast Gears (Low $i$):** Pairs with high frequencies rotate rapidly, allowing attention heads to detect adjacent words and local syntax.
+* **Slow Gears (High $i$):** Pairs with tiny frequencies rotate fractions of a degree, preserving long-range awareness across thousands of tokens.
+
+### How $W_Q$ and $W_K$ Learn to "Play" the RoPE Frequencies 🎹
+
+Think of RoPE as providing a fixed, 64-key piano keyboard ranging from high-pitched keys (fast-rotating local coordinates) to deep-bass keys (slow-rotating long-range coordinates). 
+
+* **RoPE is Fixed:** The rotation frequencies $\theta_i$ are static mathematical constants; they do not update during training.
+* **Projections are the Player:** The learned matrices $W_Q$ and $W_K$ determine **which keys get pressed and how loud (amplitude)** for a given word:
+  * For local syntax heads, the projection matrices output large values in the early, fast-rotating dimensions.
+  * For long-range tracking heads, the projection matrices route the bulk of the vector's energy into the late, slow-rotating dimensions.
+
+Through gradient descent, the model naturally discovers the optimal mapping between semantic word features and the geometric frequencies of the positional canvas.
 
 ---
 
