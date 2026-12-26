@@ -141,6 +141,8 @@ The resulting unrotated Query vector is:
 
 $$\mathbf{q}_{\text{prepare}} = [0.35,   1.29]$$
 
+We rotate Queries and Keys now so that when their dot product is calculated later in Part 10, the resulting score naturally reflects their relative positional distance.
+
 ---
 
 ## Part 5: Rotary Position Embeddings (RoPE) — Why We Rotate 🔄
@@ -362,8 +364,48 @@ To solve this, models use the **KV-Cache**:
 Because **RoPE applies position rotation directly to Keys once**, the rotated Keys ($\mathbf{k}_{\text{rot}}$) can be safely cached in VRAM and looked up later. As new words appear, the model never has to shift, recalculate, or alter past entries in the cache!
 
 ---
+## Part 10: The Dot Product — From Rotated Vectors to Relevance Scores 🎯
 
-## Part 10: Worked Example — Transitioning from Layer 0 to Layer 1 🧮
+At this point in the pipeline, every token has generated its Query, Key, and Value vectors, and RoPE has rotated the Queries and Keys to reflect their positions. 
+
+Now comes the core matchmaking step: **calculating how much token $m$ cares about token $n$ using the inner dot product.**
+
+---
+
+### 1. What the Dot Product Actually Calculates 📐
+
+The dot product multiplies matching coordinates of two equal-length vectors and sums them into a **single scalar number**:
+
+$$\mathbf{q}_m \cdot \mathbf{k}_n = \mathbf{q}_m^T \mathbf{k}_n = \sum_{i=1}^{d_k} q_{m,i} k_{n,i}$$
+
+Geometrically, this measures vector alignment:
+$$\mathbf{q}_m^T \mathbf{k}_n = \|\mathbf{q}_m\| \|\mathbf{k}_n\| \cos(\phi)$$
+
+* If two rotated vectors point in a similar direction ($\phi \approx 0^\circ$), the score is a **large positive number** (high relevance).
+* If they are orthogonal ($\phi = 90^\circ$), the score is **zero** (irrelevant).
+* Because RoPE was applied beforehand, this angle $\phi$ is already shifted by the relative distance $(m - n)\theta$.
+
+---
+
+### 2. Clearing the Notation: The Transpose ($T$) and Attention Matrix ($Q K^T$) 💡
+
+* **Why the Transpose ($T$)?** In linear algebra, vectors default to vertical column vectors $[d \times 1]$. You cannot multiply $[d \times 1] \times [d \times 1]$. Transposing the Query to a horizontal row $[1 \times d]$ makes matrix multiplication valid:
+  $$[1 \times d] \times [d \times 1] \longrightarrow [1 \times 1] \text{ (Scalar)}$$
+* **The Full Sequence ($Q K^T$):** When scoring an entire prompt of $N$ tokens at once on the GPU, the Query matrix $[N \times d]$ multiplies the transposed Key matrix $[d \times N]$:
+  $$[N \times d] \times [d \times N] \longrightarrow [N \times N]$$
+  This produces the complete pairwise attention grid in a single parallel operation.
+
+---
+
+### 3. Scaling the Value Vector ($\mathbf{v}$) 🧩
+
+A scalar score alone cannot update an embedding. The scalar serves as a volume slider for the token's **Value vector ($\mathbf{v}$)**:
+
+$$\text{Context Contribution} = \text{Score} \times \mathbf{v}_n$$
+
+In Part 10 and Part 11, we will trace these exact dot products and value scalings with concrete numbers!
+
+## Part 11: Worked Example — Transitioning from Layer 0 to Layer 1 🧮
 
 Let's see our sentence go through the transition from Layer 0 (static embeddings) to Layer 1 (Head-Rotated Query/Key vectors). We use a simplified **4-number vector** per word, split into two 2D dials:
 * **Pair 1 (Fast Dial):** Rotates by $1.0\text{ radian}$ ($\approx 57.3^\circ$) per word step.
@@ -384,7 +426,7 @@ $$y_{\text{new}} = x \sin(\alpha) + y \cos(\alpha)$$
 
 ---
 
-## Part 11: Step-by-Step Layer 1 Walkthrough (Numerical Example) 🔢
+## Part 12: Step-by-Step Layer 1 Walkthrough (Numerical Example) 🔢
 
 Let's trace **`" dinner"`** (position $m = 7$) as it gathers context in our example sentence:
 `"I'm going home to prepare for dinner."`
@@ -484,7 +526,7 @@ The residual connection treats attention not as an overwriter, but as an **addit
 
 ---
 
-## Part 12: An Architectural Critique — Mixing Distance with Meaning 🧠
+## Part 13: An Architectural Critique — Mixing Distance with Meaning 🧠
 
 Looking deeply at how Transformers handle position reveals a fundamental quirk of modern AI: **Transformers have no separate RAM or variable memory.**
 
