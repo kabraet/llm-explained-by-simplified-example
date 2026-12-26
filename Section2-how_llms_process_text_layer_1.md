@@ -403,7 +403,7 @@ A scalar score alone cannot update an embedding. The scalar serves as a volume s
 
 $$\text{Context Contribution} = \text{Score} \times \mathbf{v}_n$$
 
-In Part 10 and Part 11, we will trace these exact dot products and value scalings with concrete numbers!
+In Part 11 and Part 12, we will trace these exact dot products and value scalings with concrete numbers!
 
 ## Part 11: Worked Example — Transitioning from Layer 0 to Layer 1 🧮
 
