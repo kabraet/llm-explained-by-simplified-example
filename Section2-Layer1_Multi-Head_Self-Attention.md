@@ -114,11 +114,39 @@ In Part 3, we described a single Query, Key, and Value vector for our token. If 
 
 Within any given head i, the projection matrices (W_Qⁱ, W_Kⁱ, W_Vⁱ) are shared across all token positions in the sequence. By mapping every token into the exact same specialized subspace, Head i ensures that Query and Key vectors share a unified coordinate system—allowing the dot product to compute meaningful cross-token compatibility
 
-## Part 3.6: Self-Attention - A single text sequence for input and output
+## Part 3.6: Clarifying the Terminology — Self-Attention, Multi-Head, and Model Architectures
 
-Large LLMs are typically producing Queries, Keys, and Values off the same text sequence and therefore Self-Attending. Language translation Models apply Cross-Attention and as such they are producing Keys and Values from an external text sequence, while the Queries are coming from the text sequence produced.
+Across transformer literature, terms like **Self-Attention**, **Multi-Head Attention (MHA)**, **Encoder**, and **Decoder** are frequently blended together. However, they describe three distinct, orthogonal design choices: **where the data comes from**, **how the vector is sliced**, and **which direction tokens are allowed to look**.
 
-**Multi-Head Self-Attention (MHSA)** is a process that uses multiple independent search engines (called "heads") in parallel working on a single text sequence as input and output.
+### 1. Sequence Origin: Self-Attention vs. Cross-Attention
+
+The word **"Self"** specifies that Queries ($Q$), Keys ($K$), and Values ($V$) all originate from the **exact same token sequence**, rather than pulling context from a second, external sequence.
+
+| Attention Mechanism | Source of Queries ($Q$) | Source of Keys ($K$) & Values ($V$) | Core Purpose |
+|---|---|---|---|
+| **Self-Attention** | Sequence $X$ (Current prompt/context) | **The same Sequence $X$** | Allows tokens within a single text stream to resolve internal relationships (e.g., matching a pronoun to its noun). |
+| **Cross-Attention** | Sequence $Y$ (Target output text) | **External Sequence $X$** (Source input) | Allows a generated sequence to query a separate data source (e.g., translating French to English, or text querying image patches). |
+
+### 2. Feature Slicing: Multi-Head Self-Attention (MHSA)
+
+**Self-Attention** and **Multi-Head Attention** are not two separate sequential steps; they are combined into a single unified operation called **Multi-Head Self-Attention (MHSA)**.
+
+| Dimension | Architectural Mechanism | Why It Matters |
+|---|---|---|
+| **Across Heads ($1 \dots H$)** | **Isolated Subspaces:** The model splits the embedding dimension ($d_{\text{model}}$) into multiple parallel heads ($d_k$). | Each head acts like an independent search engine specializing in a distinct linguistic feature (e.g., syntax, coreference, or semantic tone). |
+| **Across Tokens ($1 \dots N$)** | **Shared Subspace Weights:** Within a single head $i$, the exact same projection matrices ($W_Q^i, W_K^i, W_V^i$) are applied to every token position. | Keeps Query and Key vectors in a unified coordinate system so their dot product ($q_a \cdot k_b$) measures true cross-token compatibility. |
+
+### 3. Visibility Rules: Encoder vs. Decoder Architectures
+
+Self-Attention is **not** exclusive to Encoder-only models. In fact, it is the foundational engine across all three major Transformer families. What changes between an Encoder and a Decoder is **Causal Masking** (whether a token is allowed to look at future tokens).
+
+| Architecture Family | Uses Self-Attention? | Visibility Direction | Uses Cross-Attention? | Prominent Examples |
+|---|---|---|---|---|
+| **Encoder-Only** | **Yes** (Bidirectional MHSA) | **All-to-All:** Every token sees both past and future tokens simultaneously. | **No** | BERT, RoBERTa (Used for search & classification) |
+| **Decoder-Only** | **Yes** (Causal / Masked MHSA) | **Left-to-Right Only:** Future tokens are masked out ($-\infty$) so token $t$ only sees tokens $1 \dots t$. | **No** | GPT-4, Llama, Claude, Gemini (Modern generative LLMs) |
+| **Encoder-Decoder** | **Yes** (In both stacks) | **Hybrid:** Bidirectional in the Encoder; Causal (left-to-right) in the Decoder. | **Yes** (Bridge between stacks) | Original 2017 Transformer, T5, Whisper |
+
+> **Summary Takeaway:** Modern generative LLMs are **Decoder-Only** models powered by **Causal Multi-Head Self-Attention**. Every token projects its Queries, Keys, and Values from the same single sequence, splits them across parallel subspace heads, and attends strictly to itself and preceding tokens.
 
 ---
 
