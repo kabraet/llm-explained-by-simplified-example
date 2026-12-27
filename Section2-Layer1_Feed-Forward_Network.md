@@ -7,7 +7,7 @@ Every Transformer layer consists of two distinct operational blocks with opposit
 | Layer 1 Block | Looks at Other Tokens? | Mechanism | Primary Job | Analogy |
 |:---|:---|:---|:---|:---|
 | **Block 1: Multi-Head Self-Attention** | **Yes** (Context-dependent) | Cross-token routing via rotated $Q \cdot K^T$ and unrotated $V$ blending | Mixes surrounding words together so `" dinner"` knows it is tied to `" prepare"` and `" home"`. | 🗣️ **Networking / Communication** |
-| **Block 2: Feed-Forward Network (FFN)** | **No** (100% Token-isolated) | Dense matrix projections ($W_{\text{gate}}, W_{\text{up}}, W_{\text{down}}$) applied to each token alone | Retrieves internal factual associations and semantic concepts stored in the model's weights. | 📖 **Individual Memory Lookup** |
+| **Block 2: Feed-Forward Network (FFN)** | **No** (Operates on each Residual Connection vector independently) | Dense matrix projections ($W_{\text{gate}}, W_{\text{up}}, W_{\text{down}}$) applied to each token alone | Retrieves internal factual associations and semantic concepts stored in the model's weights. | 📖 **Individual Memory Lookup** |
 
 ```
 Input Tokens: ["I'm", "going", "home", "to", "prepare", "for", "dinner"]
