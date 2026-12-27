@@ -83,6 +83,12 @@ In Part 3, we described a single Query, Key, and Value vector for our token. If 
 
 **Multi-Head Attention (MHA)** solves this by using multiple independent search engines (called "heads") in parallel.
 
+## Part 3.6: Self-Attention - A single text sequence for input and output
+
+Large LLMs are typically producing Queries, Keys, and Values off the same text sequence and therefore Self-Attending. Language translation Models apply Cross-Attention and as such they are producing Keys and Values from an external text sequence, while the Queries are coming from the text sequence produced.
+
+**Multi-Head Self-Attention (MHSA)** is a process that uses multiple independent search engines (called "heads") in parallel working on a single text sequence as input and output.
+
 ### 1. The Core Concept: Subspaces
 Instead of projecting the main token vector $\mathbf{x}$ (of size $d_{\text{model}}$, e.g., 4096) into one giant Query and Key, we split the computational capacity. We project $\mathbf{x}$ into $h$ separate, smaller vector spaces (subspaces) of size $d_k$:
 
@@ -169,7 +175,7 @@ RoPE Geometric Rotation:
 ```
 
 ### Why RoPE is Applied only to Queries and Keys:
-* **Query & Key handle matchmaking:** They must know positional offsets to calculate relative distance.
+* **Query & Key handle matcking:** They must know positional offsets to calculate relative distance.
 * **Value ($\mathbf{v}$) is never rotated:** The Value vector carries the raw semantic facts (e.g., the concept of *"dinner"* or *"home"*). If we rotated the Value vector, we would distort the word's fundamental meaning as it travels to subsequent layers.
 
 ---
