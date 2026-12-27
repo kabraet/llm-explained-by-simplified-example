@@ -1,6 +1,6 @@
 # How LLMs Process Text — Layer 1 (Part 2): Normalization & The SwiGLU Feed-Forward Network 🧠
 
-Once a token finishes the first half of Layer 1, it has completed cross-token communication. To clarify the terminology used across transformer literature, **Self-Attention** and **Multi-Head Attention (MHA)** are not two separate sequential steps—Multi-Head Attention is simply the parallelized implementation of Self-Attention.
+Once a token finishes the first half of Layer 1, it has completed cross-token communication. To clarify transformer terminology: 'Self' denotes that the sequence attends to itself (unlike cross-attention in translation models, which attends to an external input), while 'Multi-Head' means the embedding dimension is projected into multiple parallel subspaces. Rather than sequential steps, they combine into a single unified operation: Multi-Head Self-Attention (MHSA).
 
 Every Transformer layer consists of two distinct operational blocks with opposite responsibilities:
 
