@@ -195,9 +195,9 @@ While 32 layers of $W_{\text{up}}$ alone take only $\approx 3.76\text{ GB}$ in 1
 | **SwiGLU FFN** | **$W_{\text{up}}$** | $4,096 \times 14,336$ | $58.7\text{M}$ | $117.4\text{ MB}$ |
 | **SwiGLU FFN** | **$W_{\text{gate}}$** | $4,096 \times 14,336$ | $58.7\text{M}$ | $117.4\text{ MB}$ |
 | **SwiGLU FFN** | **$W_{\text{down}}$** | $14,336 \times 4,096$ | $58.7\text{M}$ | $117.4\text{ MB}$ |
-| **Attention** | **$W_Q$** | $4,096 \times 4,096$ (32 heads with $4096 \times 128$) | $16.8\text{M}$ | $33.6\text{ MB}$ |
-| **Attention** | **$W_K$** (GQA) | $4,096 \times 1,024$ | $4.2\text{M}$ | $8.4\text{ MB}$ |
-| **Attention** | **$W_V$** (GQA) | $4,096 \times 1,024$ | $4.2\text{M}$ | $8.4\text{ MB}$ |
+| **Attention** | **$W_Q$** | $4,096 \times 4,096$ <br> (32 heads with $4096 \times 128$) | $16.8\text{M}$ | $33.6\text{ MB}$ |
+| **Attention** | **$W_K$** (GQA) <br> Grouped-Query Attention | $4,096 \times 1,024$ <br> (8 heads with $4096 \times 128$) | $4.2\text{M}$ | $8.4\text{ MB}$ |
+| **Attention** | **$W_V$** (GQA) <br> Grouped-Query Attention | $4,096 \times 1,024$ <br> (8 heads with $4096 \times 128$) | $4.2\text{M}$ | $8.4\text{ MB}$ |
 | **Attention** | **$W_O$** | $4,096 \times 4,096$ | $16.8\text{M}$ | $33.6\text{ MB}$ |
 | **Layer Subtotal** | **7 Matrices** | — | **$218.1\text{M}$ params** | **$436.2\text{ MB}$ per layer** |
 | **All 32 Layers + Vocab Heads** | **Full 8B Model** | $32 \times 436.2\text{ MB} + 2.1\text{ GB Vocab}$ | **$\approx 8.03\text{ Billion}$** | **$\approx 16.06\text{ GB}$** ($\approx 5.5\text{ GB}$ in 4-bit) |
