@@ -7,7 +7,7 @@ Every Transformer layer consists of two distinct operational blocks with opposit
 | Layer 1 Block | Looks at Other Tokens? | Mechanism | Primary Job | Analogy |
 |:---|:---|:---|:---|:---|
 | **Block 1: Multi-Head Self-Attention** | **Yes** (Context-dependent) | Cross-token routing via rotated $Q \cdot K^T$ and unrotated $V$ blending | Mixes surrounding words together so `" dinner"` knows it is tied to `" prepare"` and `" home"`. | 🗣️ **Networking / Communication** |
-| **Block 2: Feed-Forward Network (FFN)** | **No** (Operates on each Residual Connection vector independently) | Dense matrix projections ($W_{\text{gate}}, W_{\text{up}}, W_{\text{down}}$) applied to each token alone | Retrieves internal factual associations and semantic concepts stored in the model's weights. | 📖 **Individual Memory Lookup** |
+| **Block 2: Feed-Forward Network (FFN)** | **No** (Operates on each Post-Attention Residual Connection vector independently) | Dense matrix projections ($W_{\text{gate}}, W_{\text{up}}, W_{\text{down}}$) applied to each token alone | Retrieves internal factual associations and semantic concepts stored in the model's weights. | 📖 **Individual Memory Lookup** |
 
 ```
 Input Tokens: ["I'm", "going", "home", "to", "prepare", "for", "dinner"]
@@ -36,7 +36,9 @@ Input Tokens: ["I'm", "going", "home", "to", "prepare", "for", "dinner"]
 
 ## Part 14: The Gateway to the FFN — Root Mean Square Normalization (RMSNorm) 🧼
 
-When the attention output $\mathbf{z}_7 = [0.329, \; 0.771]$ was added to the original static embedding $\mathbf{x}_7 = [0.90, \; 0.10]$ via the first residual connection, our `" dinner"` token vector grew to $\mathbf{x}_{\text{mid}} = [1.229, \; 0.871]$.
+When the attention output $\mathbf{z}_7 = [0.329, 0.771]$ was added to the original static embedding: $\mathbf{x}_7 = [0.90, 0.10]$ via the first residual connection, our `" dinner"` token vector grew to:
+
+$$\mathbf{x}_{\text{mid}} = [1.229, 0.871]$$
 
 If growing vectors were passed directly into the matrix multiplications of the FFN across 32+ layers, the coordinate values would balloon uncontrollably. Modern LLMs apply **Root Mean Square Normalization (RMSNorm)** as a numerical thermostat to calibrate the vector's magnitude back to a healthy baseline without altering the geometric direction it points in:
 
@@ -75,8 +77,10 @@ To see how RMSNorm calibrates an arbitrary vector, let's apply it directly to th
 | **1. Square Coordinates** | Square each element $x_i$ | $x_i^2$ | $x_1^2 = 0.329^2 = 0.108241$<br>$x_2^2 = 0.771^2 = 0.594441$ |
 | **2. Mean of Squares** | Divide sum of squares by $d=2$ | $\frac{1}{d}\sum_{i=1}^d x_i^2$ | $\frac{0.108241 + 0.594441}{2} = \mathbf{0.351341}$ |
 | **3. Compute RMS** | Square root of mean plus $\epsilon = 10^{-6}$ | $\sqrt{\text{Mean} + \epsilon}$ | $\sqrt{0.351341 + 0.000001} \approx \mathbf{0.59274}$ |
-| **4. Normalize Coordinates** | Divide each coordinate by $\text{RMS}$ | $\bar{\mathbf{z}}_7 = \frac{\mathbf{z}_7}{\text{RMS}}$ | $\bar{z}_{7,1} = \frac{0.329}{0.59274} \approx \mathbf{0.5551}$<br>$\bar{z}_{7,2} = \frac{0.771}{0.59274} \approx \mathbf{1.3007}$ |
-| **5. Apply Gain ($\boldsymbol{\gamma}$)** | Multiply by learned scale $\boldsymbol{\gamma}$ | $\bar{\mathbf{z}}_7 \odot \boldsymbol{\gamma}$ | With default $\boldsymbol{\gamma} = [1.0, \; 1.0]$:<br>$\mathbf{z}_{\text{norm}} = \mathbf{[0.5551, \; 1.3007]}$<br>*(If training learned $\boldsymbol{\gamma} = [0.8, \; 1.5]$, output becomes $[0.4441, \; 1.9511]$)* |
+| **4. Normalize Coordinates** | Divide each coordinate by RMS| $\bar{\mathbf{z}}_7 = \frac{\mathbf{z}_7}{\text{RMS}}$ | $\bar{z}_{7,1} = \frac{0.329}{0.59274} \approx \mathbf{0.5551}$ |
+| | | | $\bar{z}_{7,2} = \frac{0.771}{0.59274} \approx \mathbf{1.3007}$ |
+| **5. Apply Gain ($\boldsymbol{\gamma}$)** | Multiply by learned scale $\boldsymbol{\gamma}$ | $\bar{\mathbf{z}}_7 \odot \boldsymbol{\gamma}$ | With default $\boldsymbol{\gamma} = [1.0, \; 1.0]$:<br>$\mathbf{z}_{\text{norm}} = \mathbf{[0.5551, \; 1.3007]}$ |
+| | | | *(If training learned [0.8, 1.5] output becomes [0.4441, 1.9511])* |
 | **6. Verification** | Re-calculate RMS of normalized vector | $\sqrt{\frac{0.5551^2 + 1.3007^2}{2}}$ | $\sqrt{\frac{0.3081 + 1.6919}{2}} = \sqrt{1.0000} = \mathbf{1.0000}$ |
 
 ---
@@ -97,7 +101,7 @@ In the actual Layer 1 pipeline, RMSNorm is applied to the post-attention residua
 
 During the FFN stage, **`" dinner"` never looks at `" home"` or `" prepare"` again**. Instead, the normalized vector $\mathbf{x}_{\text{norm}}$ passes through a **SwiGLU (Swish-Gated Linear Unit)** block.
 
-In neural networks, a **"branch of neurons"** does not mean a biological web of sideways-connected neurons; neurons within the same layer never connect to each other. Instead, a branch is an **independent, parallel matrix multiplication pathway**. SwiGLU splits the incoming vector into two parallel branches (**Propose** and **Filter**) before compressing the result back down:
+SwiGLU splits the incoming vector into two parallel branches (**Propose** and **Filter**) before compressing the result back down:
 
 ```
                        ┌──► [Up Projection: W_up] ─────────► [u: Candidate Values] ──┐
@@ -120,7 +124,7 @@ $$\mathbf{u} = \mathbf{x}_{\text{norm}} \cdot W_{\text{up}}$$
 
 | Architectural Question | How Modern LLMs Work |
 |:---|:---|
-| **Where does new knowledge come from?** | The columns of $W_{\text{up}}$ act as learned concept detectors (parametric memory). Expanding to $14,336$ dimensions provides the geometric capacity to unpack specific factual associations that could never fit in the static initial embedding. |
+| **Where does new knowledge come from?** | The columns of $W_{\text{up}}$ act as learned concept detectors (parametric memory). While the static initial embedding provides only an isolated, context-blind representation of a word, projecting the context-enriched residual stream through $W_{\text{up}}$ into the higher-dimensional workspace provides the geometric capacity to trigger and unpack specific factual associations. |
 | **Why is $W_{\text{up}}$ much more powerful after Attention?** | A single word in isolation is ambiguous (`"bank"` could mean river or finance). Because Attention already loaded `"prepare"` and `"home"` onto the `"dinner"` vector, the combined coordinates act as a **precision retrieval key**, firing neurons specifically tied to *home-cooked evening meals*. |
 | **Why doesn't $W_{\text{up}}$ filter out irrelevant knowledge on its own?** | Matrix multiplication is **strictly linear** (weighted addition). Because embedding coordinates participate in multiple concepts simultaneously, any strong signal for `"dinner"` inevitably bleeds into partially related columns like *"restaurant checks"* or *"formal banquets"* (crosstalk). Linear math cannot execute an `IF A AND NOT B` condition on its own. |
 
