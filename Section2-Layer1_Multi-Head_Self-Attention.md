@@ -77,18 +77,6 @@ Together, their job is to measure exactly how relevant a past token is to the cu
 
 By multiplying the rotated Query of the current word with the rotated Keys of past words, the model calculates a mathematically precise "relevance score" that perfectly balances what the word means with where it sits in the sentence.
 
-## Part 3.5: Multi-Head Attention — Running Multiple Lenses in Parallel 👓
-
-In Part 3, we described a single Query, Key, and Value vector for our token. If a model only had one head, it would have to make a compromise. For example, if `"prepare"` has to look back, should it focus on the word immediately next to it for local grammar, or the noun five words back for semantic context? 
-
-**Multi-Head Attention (MHA)** solves this by using multiple independent search engines (called "heads") in parallel.
-
-## Part 3.6: Self-Attention - A single text sequence for input and output
-
-Large LLMs are typically producing Queries, Keys, and Values off the same text sequence and therefore Self-Attending. Language translation Models apply Cross-Attention and as such they are producing Keys and Values from an external text sequence, while the Queries are coming from the text sequence produced.
-
-**Multi-Head Self-Attention (MHSA)** is a process that uses multiple independent search engines (called "heads") in parallel working on a single text sequence as input and output.
-
 ### 1. The Core Concept: Subspaces
 Instead of projecting the main token vector $\mathbf{x}$ (of size $d_{\text{model}}$, e.g., 4096) into one giant Query and Key, we split the computational capacity. We project $\mathbf{x}$ into $h$ separate, smaller vector spaces (subspaces) of size $d_k$:
 
@@ -115,10 +103,20 @@ There is a fundamental difference between how heads behave during the **training
 #### The Physical Activation Point
 Regardless of the phase, the head's specialization physically activates **the moment the input vector $\mathbf{x}$ is multiplied by that head's specific projection matrices ($W_Q^{(i)}, W_K^{(i)}, W_V^{(i)}$)**. This linear projection translates the general token embedding into that head's private, lower-dimensional subspace ($d_k$).
 
-
 ### 3. Structural Bias: The RoPE Spectrum Exception
 While the semantic specialization is entirely learned, RoPE introduces a slight architectural bias. The multiple "frequencies" ($\theta$) of the rotary matrix are distributed across the dimension pairs of the head. Some heads or coordinate pairs are assigned **fast-rotating frequencies** (biasing them towards local, immediate syntax), while others get **slow-rotating frequencies** (biasing them to look thousands of tokens backward for long-range relationships). 
 
+## Part 3.5: Multi-Head Attention — Running Multiple Lenses in Parallel 👓
+
+In Part 3, we described a single Query, Key, and Value vector for our token. If a model only had one head, it would have to make a compromise. For example, if `"prepare"` has to look back, should it focus on the word immediately next to it for local grammar, or the noun five words back for semantic context? 
+
+**Multi-Head Attention (MHA)** solves this by using multiple independent search engines (called "heads") in parallel.
+
+## Part 3.6: Self-Attention - A single text sequence for input and output
+
+Large LLMs are typically producing Queries, Keys, and Values off the same text sequence and therefore Self-Attending. Language translation Models apply Cross-Attention and as such they are producing Keys and Values from an external text sequence, while the Queries are coming from the text sequence produced.
+
+**Multi-Head Self-Attention (MHSA)** is a process that uses multiple independent search engines (called "heads") in parallel working on a single text sequence as input and output.
 
 ---
 
