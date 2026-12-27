@@ -106,7 +106,7 @@ Regardless of the phase, the head's specialization physically activates **the mo
 ### 3. Structural Bias: The RoPE Spectrum Exception
 While the semantic specialization is entirely learned, RoPE introduces a slight architectural bias. The multiple "frequencies" ($\theta$) of the rotary matrix are distributed across the dimension pairs of the head. Some heads or coordinate pairs are assigned **fast-rotating frequencies** (biasing them towards local, immediate syntax), while others get **slow-rotating frequencies** (biasing them to look thousands of tokens backward for long-range relationships). 
 
-## Part 3.5: Multi-Head Attention — Running Multiple Lenses in Parallel 👓
+## Part 3.1: Multi-Head Attention — Running Multiple Lenses in Parallel 👓
 
 In Part 3, we described a single Query, Key, and Value vector for our token. If a model only had one head, it would have to make a compromise. For example, if `"prepare"` has to look back, should it focus on the word immediately next to it for local grammar, or the noun five words back for semantic context? 
 
@@ -114,7 +114,7 @@ In Part 3, we described a single Query, Key, and Value vector for our token. If 
 
 Within any given head i, the projection matrices (W_Qⁱ, W_Kⁱ, W_Vⁱ) are shared across all token positions in the sequence. By mapping every token into the exact same specialized subspace, Head i ensures that Query and Key vectors share a unified coordinate system—allowing the dot product to compute meaningful cross-token compatibility
 
-## Part 3.6: Clarifying the Terminology — Self-Attention, Multi-Head, and Model Architectures
+## Part 3.2: Clarifying the Terminology — Self-Attention, Multi-Head, and Model Architectures
 
 Across transformer literature, terms like **Self-Attention**, **Multi-Head Attention (MHA)**, **Encoder**, and **Decoder** are frequently blended together. However, they describe three distinct, orthogonal design choices: **where the data comes from**, **how the vector is sliced**, and **which direction tokens are allowed to look**.
 
