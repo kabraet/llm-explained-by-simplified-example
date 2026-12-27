@@ -112,6 +112,8 @@ In Part 3, we described a single Query, Key, and Value vector for our token. If 
 
 **Multi-Head Attention (MHA)** solves this by using multiple independent search engines (called "heads") in parallel.
 
+Within any given head i, the projection matrices (W_Qⁱ, W_Kⁱ, W_Vⁱ) are shared across all token positions in the sequence. By mapping every token into the exact same specialized subspace, Head i ensures that Query and Key vectors share a unified coordinate system—allowing the dot product to compute meaningful cross-token compatibility
+
 ## Part 3.6: Self-Attention - A single text sequence for input and output
 
 Large LLMs are typically producing Queries, Keys, and Values off the same text sequence and therefore Self-Attending. Language translation Models apply Cross-Attention and as such they are producing Keys and Values from an external text sequence, while the Queries are coming from the text sequence produced.
