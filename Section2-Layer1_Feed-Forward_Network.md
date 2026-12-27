@@ -208,15 +208,15 @@ While 32 layers of $W_{\text{up}}$ alone take only $\approx 3.76\text{ GB}$ in 1
 
 Continuing with our normalized `" dinner"` vector $\mathbf{x}\_{\text{norm}} = [1.154, 0.818]$ from Part 14, we expand from $d\_{\text{model}} = 2$ to $d\_{\text{ffn}} = 3$ and compress back to $d\_{\text{model}} = 2$ using fixed toy matrices:
 
-$$W_{\text{up}} = \begin{bmatrix} 0.2 & 0.6 & 0.3 \\ -0.5 & 0.1 & 0.7 \end{bmatrix}, \quad W_{\text{gate}} = \begin{bmatrix} 0.5 & -0.2 & 0.1 \\ 0.1 & 0.8 & -0.4 \end{bmatrix}, \quad W_{\text{down}} = \begin{bmatrix} 0.4 & -0.1 \\ 0.8 & 0.5 \\ -0.3 & 0.2 \end{bmatrix}$$
+$$W_{\text{up}} = \begin{bmatrix} 0.2 & 0.6 & 0.3 \\\\ -0.5 & 0.1 & 0.7 \end{bmatrix}, \quad W_{\text{gate}} = \begin{bmatrix} 0.5 & -0.2 & 0.1 \\\\ 0.1 & 0.8 & -0.4 \end{bmatrix}, \quad W_{\text{down}} = \begin{bmatrix} 0.4 & -0.1 \\\\ 0.8 & 0.5 \\\\ -0.3 & 0.2 \end{bmatrix}$$
 
 | Stage | Mathematical Operation | Coordinate Calculation | Resulting Vector |
 |:---|:---|:---|:---|
-| **1. Up Projection ($\mathbf{u}$)** | $\mathbf{x}\_{\text{norm}} \cdot W_{\text{up}}$ | $u_1 = (1.154 \times 0.2) + (0.818 \times -0.5) = -0.178$<br>$u_2 = (1.154 \times 0.6) + (0.818 \times 0.1) = 0.774$<br>$u_3 = (1.154 \times 0.3) + (0.818 \times 0.7) = 0.919$ | $\mathbf{u} = \mathbf{[-0.178, \; 0.774, \; 0.919]}$ |
-| **2. Gate Projection ($\mathbf{g}$)** | $\mathbf{x}\_{\text{norm}} \cdot W_{\text{gate}}$ | $g_1 = (1.154 \times 0.5) + (0.818 \times 0.1) = 0.659$<br>$g_2 = (1.154 \times -0.2) + (0.818 \times 0.8) = 0.423$<br>$g_3 = (1.154 \times 0.1) + (0.818 \times -0.4) = -0.212$ | $\mathbf{g} = \mathbf{[0.659, \; 0.423, \; -0.212]}$ |
-| **3. Non-Linear Activation ($\mathbf{g}_{\text{act}}$)** | $\text{SiLU}(g_j) = \frac{g_j}{1 + e^{-g_j}}$ | $\text{SiLU}(0.659) = \frac{0.659}{1 + e^{-0.659}} = 0.434$<br>$\text{SiLU}(0.423) = \frac{0.423}{1 + e^{-0.423}} = 0.256$<br>$\text{SiLU}(-0.212) = \frac{-0.212}{1 + e^{0.212}} = -0.095$ | $\mathbf{g}_{\text{act}} = \mathbf{[0.434, \; 0.256, \; -0.095]}$ |
-| **4. Element-Wise Gating ($\mathbf{h}$)** | $\mathbf{g}_{\text{act}} \odot \mathbf{u}$ | $h_1 = 0.434 \times (-0.178) = -0.077$<br>$h_2 = 0.256 \times 0.774 = 0.198$<br>$h_3 = -0.095 \times 0.919 = -0.087$ | $\mathbf{h} = \mathbf{[-0.077, \; 0.198, \; -0.087]}$ |
-| **5. Down Projection ($\mathbf{z}_{\text{ffn}}$)** | $\mathbf{h} \cdot W_{\text{down}}$ | $z_{\text{ffn},1} = (-0.077 \times 0.4) + (0.198 \times 0.8) + (-0.087 \times -0.3) = 0.154$<br>$z_{\text{ffn},2} = (-0.077 \times -0.1) + (0.198 \times 0.5) + (-0.087 \times 0.2) = 0.089$ | $\mathbf{z}_{\text{ffn}} = \mathbf{[0.154, \; 0.089]}$ |
+| **1. Up Projection ($\mathbf{u}$)** | $\mathbf{x}\_{\text{norm}} \cdot W_{\text{up}}$ | $u_1 = (1.154 \times 0.2) + (0.818 \times -0.5) = -0.178$<br>$u_2 = (1.154 \times 0.6) + (0.818 \times 0.1) = 0.774$<br>$u_3 = (1.154 \times 0.3) + (0.818 \times 0.7) = 0.919$ | $\mathbf{u} = \mathbf{[-0.178, 0.774, 0.919]}$ |
+| **2. Gate Projection ($\mathbf{g}$)** | $\mathbf{x}\_{\text{norm}} \cdot W_{\text{gate}}$ | $g_1 = (1.154 \times 0.5) + (0.818 \times 0.1) = 0.659$<br>$g_2 = (1.154 \times -0.2) + (0.818 \times 0.8) = 0.423$<br>$g_3 = (1.154 \times 0.1) + (0.818 \times -0.4) = -0.212$ | $\mathbf{g} = \mathbf{[0.659, 0.423, -0.212]}$ |
+| **3. Non-Linear Activation ($\mathbf{g}_{\text{act}}$)** | $\text{SiLU}(g_j) = \frac{g_j}{1 + e^{-g_j}}$ | $\text{SiLU}(0.659) = \frac{0.659}{1 + e^{-0.659}} = 0.434$<br>$\text{SiLU}(0.423) = \frac{0.423}{1 + e^{-0.423}} = 0.256$<br>$\text{SiLU}(-0.212) = \frac{-0.212}{1 + e^{0.212}} = -0.095$ | $\mathbf{g}_{\text{act}} = \mathbf{[0.434, 0.256, -0.095]}$ |
+| **4. Element-Wise Gating ($\mathbf{h}$)** | $\mathbf{g}_{\text{act}} \odot \mathbf{u}$ | $h_1 = 0.434 \times (-0.178) = -0.077$<br>$h_2 = 0.256 \times 0.774 = 0.198$<br>$h_3 = -0.095 \times 0.919 = -0.087$ | $\mathbf{h} = \mathbf{[-0.077, 0.198, -0.087]}$ |
+| **5. Down Projection ($\mathbf{z}_{\text{ffn}}$)** | $\mathbf{h} \cdot W_{\text{down}}$ | $z_{\text{ffn},1} = (-0.077 \times 0.4) + (0.198 \times 0.8) + (-0.087 \times -0.3) = 0.154$<br>$z_{\text{ffn},2} = (-0.077 \times -0.1) + (0.198 \times 0.5) + (-0.087 \times 0.2) = 0.089$ | $\mathbf{z}_{\text{ffn}} = \mathbf{[0.154, 0.089]}$ |
 
 ---
 
