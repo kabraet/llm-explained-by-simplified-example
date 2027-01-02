@@ -46,13 +46,17 @@ A matrix in $\mathbb{R}^{m \times n}$ is a grid of real numbers with $m$ rows an
 
 #### Example in 2D Vector Space ($\mathbb{R}^2$)
 In $\mathbb{R}^2$, a linear equation with two variables represents a **1D straight line**, and a $2 \times 2$ coefficient matrix lives in $\mathbb{R}^{2 \times 2}$:
-$$\begin{aligned} x_1 - 2x_2 &= -1 \\ -x_1 + 3x_2 &= 3 \end{aligned} \quad \Longleftrightarrow \quad \left[\begin{array}{cc|c} 1 & -2 & -1 \\ -1 & 3 & 3 \end{array}\right]$$
+
+$$\begin{aligned} x_1 - 2x_2 &= -1 \\\ -x_1 + 3x_2 &= 3 \end{aligned} \quad \Longleftrightarrow \quad \left[\begin{array}{cc|c} 1 & -2 & -1 \\\ -1 & 3 & 3 \end{array}\right]$$
+
 * **Geometry:** Each row draws a straight line on a 2D $(x_1, x_2)$ coordinate grid.
 * **Solution:** Solving the system finds the single 2D coordinate where the two lines cross: **$(x_1, x_2) = (3, 2) \in \mathbb{R}^2$**.
 
 #### Example in 3D Vector Space ($\mathbb{R}^3$)
 In $\mathbb{R}^3$, a linear equation with three variables represents a **2D flat plane** (an infinite sheet), and a $3 \times 3$ coefficient matrix lives in $\mathbb{R}^{3 \times 3}$:
-$$\begin{aligned} 3x_1 + 4x_2 + 5x_3 &= 6 \\ 4x_2 + x_3 &= 8 \\ x_1 + 5x_2 &= 2 \end{aligned} \quad \Longleftrightarrow \quad \left[\begin{array}{ccc|c} 3 & 4 & 5 & 6 \\ 0 & 4 & 1 & 8 \\ 1 & 5 & 0 & 2 \end{array}\right]$$
+
+$$\begin{aligned} 3x_1 + 4x_2 + 5x_3 &= 6 \\\ 4x_2 + x_3 &= 8 \\\ x_1 + 5x_2 &= 2 \end{aligned} \quad \Longleftrightarrow \quad \left[\begin{array}{ccc|c} 3 & 4 & 5 & 6 \\\ 0 & 4 & 1 & 8 \\\ 1 & 5 & 0 & 2 \end{array}\right]$$
+
 * **Geometry:** Each row defines a flat plane in 3D $(x_1, x_2, x_3)$ space. The first two planes slice through each other along a straight line, and the third plane cuts across that line at one exact spot.
 * **Solution:** Solving the system finds the single 3D point where all three sheets meet simultaneously: **$(x_1, x_2, x_3) = \left(-\frac{138}{31}, \frac{40}{31}, \frac{88}{31}\right) \in \mathbb{R}^3$**.
 
@@ -70,7 +74,8 @@ Goal: Create a "staircase" of zeros below the main diagonal.
 ### Phase 2: Backward Elimination / Back-Substitution (Reduced Row Echelon Form)
 Goal: Turn diagonal pivots into $1$ and zero out all entries *above* the main diagonal, working from the bottom row upward.
 * Performing row subtractions directly on the matrix (Gauss-Jordan elimination) executes the exact same arithmetic as algebraic back-substitution, allowing you to read the final variable values directly from the rightmost column:
-  $$\left[\begin{array}{ccc|c} 1 & 0 & 0 & x_1 \\ 0 & 1 & 0 & x_2 \\ 0 & 0 & 1 & x_3 \end{array}\right]$$
+
+$$\left[\begin{array}{ccc|c} 1 & 0 & 0 & x_1 \\\ 0 & 1 & 0 & x_2 \\\ 0 & 0 & 1 & x_3 \end{array}\right]$$
 
 ---
 
@@ -82,22 +87,28 @@ $$\text{Price} = (\text{Size})w_1 + (\text{Bedrooms})w_2 + (\text{Age})w_3$$
 
 ### 1. Turning Training Data into an Augmented Matrix
 Suppose we train the model on three historical house sales:
-* **House 1:** $100\text{ m}^2$, $2$ bedrooms, $10$ years old $\rightarrow$ Sold for **$\$340\text{k}$**
-* **House 2:** $150\text{ m}^2$, $3$ bedrooms, $5$ years old $\rightarrow$ Sold for **$\$505\text{k}$**
-* **House 3:** $80\text{ m}^2$, $2$ bedrooms, $20$ years old $\rightarrow$ Sold for **$\$260\text{k}$**
+* **House 1:** $100\text{ m}^2$, $2$ bedrooms, $10$ years old $\rightarrow$ Sold for **$340**
+* **House 2:** $150\text{ m}^2$, $3$ bedrooms, $5$ years old $\rightarrow$ Sold for **$505**
+* **House 3:** $80\text{ m}^2$, $2$ bedrooms, $20$ years old $\rightarrow$ Sold for **$260**
 
 Each house becomes a row in a $3 \times 4$ augmented matrix:
-$$\left[\begin{array}{ccc|c} 100 & 2 & 10 & 340 \\ 150 & 3 & 5 & 505 \\ 80 & 2 & 20 & 260 \end{array}\right]$$
+
+$$\left[\begin{array}{ccc|c} 100 & 2 & 10 & 340 \\\ 150 & 3 & 5 & 505 \\\ 80 & 2 & 20 & 260 \end{array}\right]$$
 
 ### 2. Solving the Matrix (Training)
 Applying Gauss-Jordan elimination reduces the matrix to Reduced Row Echelon Form:
 
 1. **Simplify rows:** Divide $R_1$ by $2$, $R_2$ by $5$, and $R_3$ by $2$, then divide $R_1$ by $50$ to get a leading $1$:
-   $$\left[\begin{array}{ccc|c} 1 & 0.02 & 0.1 & 3.4 \\ 30 & 0.6 & 1 & 101 \\ 40 & 1 & 10 & 130 \end{array}\right]$$
+
+$$\left[\begin{array}{ccc|c} 1 & 0.02 & 0.1 & 3.4 \\\ 30 & 0.6 & 1 & 101 \\\ 40 & 1 & 10 & 130 \end{array}\right]$$
+
 2. **Eliminate first column & swap $R_2 \leftrightarrow R_3$:** Subtract $30R_1$ from $R_2$ and $40R_1$ from $R_3$, then swap rows so the diagonal pivot is non-zero:
-   $$\left[\begin{array}{ccc|c} 1 & 0.02 & 0.1 & 3.4 \\ 0 & 0.2 & 6 & -6 \\ 0 & 0 & -2 & -1 \end{array}\right]$$
+
+$$\left[\begin{array}{ccc|c} 1 & 0.02 & 0.1 & 3.4 \\\ 0 & 0.2 & 6 & -6 \\\ 0 & 0 & -2 & -1 \end{array}\right]$$
+
 3. **Normalize pivots & clear upper triangle:** Scale $R_2$ by $5$ and $R_3$ by $-\frac{1}{2}$, then eliminate upward ($R_2 - 30R_3$, $R_1 - 0.1R_3$, and $R_1 - 0.02R_2$):
-   $$\left[\begin{array}{ccc|c} 1 & 0 & 0 & 4.25 \\ 0 & 1 & 0 & -45 \\ 0 & 0 & 1 & 0.5 \end{array}\right]$$
+
+$$\left[\begin{array}{ccc|c} 1 & 0 & 0 & 4.25 \\\ 0 & 1 & 0 & -45 \\\ 0 & 0 & 1 & 0.5 \end{array}\right]$$
 
 ### 3. Interpreting the Learned Weights & Overfitting
 * **Learned Weights:** $w_1 = 4.25$ ($\$4.25\text{k}$ per $\text{m}^2$), $w_2 = -45$ ($-\$45\text{k}$ per bedroom), and $w_3 = 0.5$ ($+\$0.5\text{k}$ per year of age).
