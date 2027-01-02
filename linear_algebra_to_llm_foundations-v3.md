@@ -108,16 +108,6 @@ Reading this system horizontally (**Row View**) shows how the equations interact
 * **Solving:** The first two planes slice through each other along a straight line, and the third plane cuts across that line at the single 3D point where all three sheets meet: $`(x_1, x_2, x_3) = \left(-\frac{138}{31}, \frac{40}{31}, \frac{88}{31}\right) \in \mathbb{R}^3`$.
 * <img src="images/row_view_3d.png" alt="Row View 3D" width="200"/>
 
-
-
-#### Example in 3D Vector Space ($\mathbb{R}^3$)
-In $\mathbb{R}^3$, a linear equation with three variables represents a **2D flat plane** (an infinite sheet), and a $3 \times 3$ coefficient matrix lives in $\mathbb{R}^{3 \times 3}$:
-
-$$\begin{aligned} 3x_1 + 4x_2 + 5x_3 &= 6 \\\ 4x_2 + x_3 &= 8 \\\ x_1 + 5x_2 &= 2 \end{aligned} \quad \Longleftrightarrow \quad \left[\begin{array}{ccc|c} 3 & 4 & 5 & 6 \\\ 0 & 4 & 1 & 8 \\\ 1 & 5 & 0 & 2 \end{array}\right]$$
-
-* **Geometry:** Each row defines a flat plane in 3D $(x_1, x_2, x_3)$ space. The first two planes slice through each other along a straight line, and the third plane cuts across that line at one exact spot.
-* **Solution:** Solving the system finds the single 3D point where all three sheets meet simultaneously: **$(x_1, x_2, x_3) = \left(-\frac{138}{31}, \frac{40}{31}, \frac{88}{31}\right) \in \mathbb{R}^3$**.
-
 ---
 
 ### 3. Gaussian Elimination & Back-Substitution on Matrices
