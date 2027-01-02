@@ -127,39 +127,53 @@ An augmented matrix drops variable names and equal signs to organize a system of
 #### The Three Elementary Row Operations
 Because each row is just an equation in disguise, you can apply three specific manipulations without changing the system's underlying solution:
 
-* **Row Swapping ($`R_i \leftrightarrow R_j`$):** Reordering equations does not change their intersection (e.g., swapping Row 1 and Row 2).
-* **Row Multiplication / Scaling ($`kR_i \rightarrow R_i`$):** Multiplying an entire row by any non-zero constant scales both sides of the equation equally.
-* **Row Addition / Subtraction ($`R_i \pm kR_j \rightarrow R_i`$):** Adding or subtracting a multiple of one row from another eliminates variables while preserving equality.
+* `Row Swapping` ($`R_i \leftrightarrow R_j`$):** Reordering equations does not change their intersection (e.g., swapping Row 1 and Row 2).
+* `Row Multiplication` ($`kR_i \rightarrow R_i`$):** Multiplying an entire row by any non-zero constant scales both sides of the equation equally.
+* `Row Subtraction` ($`R_i \pm kR_j \rightarrow R_i`$):** Subtracting a multiple of one row from another eliminates variables while preserving equality.
 
 By combining these three moves systematically, you can solve any linear system in two phases:
 
-#### Phase 1: Forward Elimination (Row Echelon Form)
-**Goal:** Create a "staircase" of zeros below the main diagonal (top-left to down-right), working from the top row downward.
+#### Step-by-Step Example ($3 \times 4$ Augmented Matrix)
 
-* **Position a pivot (`Row Swapping`):** Swap rows so a non-zero leading number (ideally $`1`$) sits in the top-left pivot position, which is effectively the the coefficient of the first variable in first equation.
-* **Clear the column (`Row Multiplication & Subtraction`):** Scale the pivot row and subtract it from the rows below to turn every entry beneath that pivot into $`0`$.
-* **Repeat:** Move diagonally down-right to the next pivot and repeat until only zeros remain below the main diagonal.
+Consider the following system of three equations and its starting augmented matrix:
 
-#### Phase 2: Backward Elimination / Back-Substitution (Reduced Row Echelon Form)
-**Goal:** Turn diagonal pivots into $`1`$ and zero out all entries *above* the main diagonal, working from the bottom row upward.
+$$\begin{aligned}
+x_2 + 2x_3 &= 0 \\\
+x_1 + x_2 + x_3 &= 2 \\\
+2x_1 + 5x_2 + 4x_3 &= 8
+\end{aligned}
+\quad \Leftrightarrow \quad
+\begin{bmatrix} 0 & 1 & 2 & 0 \\\ 1 & 1 & 1 & 2 \\\ 2 & 5 & 4 & 8 \end{bmatrix}$$
 
-* **Normalize pivots (`Row Multiplication`):** Divide each row by its pivot value so every diagonal entry becomes $`1`$.
-* **Clear upward (`Row Multiplication & Subtraction`):** Starting from the bottom pivot, scale and subtract it from the rows above to zero out upper entries—performing the exact same arithmetic as algebraic back-substitution.
-* **Read the solution:** Once the left side forms an identity matrix, read the variable values directly from the rightmost column:
+**Phase 1: Forward Elimination (Create the staircase of zeros)**
 
-$$\begin{bmatrix} 1 & 0 & 0 & x_1 \\\ 0 & 1 & 0 & x_2 \\\ 0 & 0 & 1 & x_3 \end{bmatrix}$$
+1. **Swap rows ($`R_1 \leftrightarrow R_2`$)** so a leading $`1`$ sits in the top-left pivot position (`Row Swapping`):
 
+$$\begin{bmatrix} 1 & 1 & 1 & 2 \\\ 0 & 1 & 2 & 0 \\\ 2 & 5 & 4 & 8 \end{bmatrix}$$
 
-### Alternative for Elimination - Equal Values Method
-The alternative to the elimination method described above is the Equal Values Method (Transitive Property of Equality). This method might be more intuitive for humans, but doesn't scale as well as Elimination.
+2. **Clear below pivot 1 ($`R_3 - 2R_1 \rightarrow R_3`$)** to turn the bottom-left entry into $`0`$ (`Row Multiplication & Subtraction`):
 
-Equal Values Method is based on: If $A = B$ and $A = C$, then $B = C$. You isolate the same variable in both equations and set the resulting expressions equal to each other. Example is shown below:
+$$\begin{bmatrix} 1 & 1 & 1 & 2 \\\ 0 & 1 & 2 & 0 \\\ 0 & 3 & 2 & 4 \end{bmatrix}$$
 
-* Two equations: $x_1 - 2x_2 = 1$ and $x_1 - 3x_2 = 3$
-* Isolate the same variable in both equations: $x_1 = 2x_2 + 1$ and $x_1 = 3x_2 + 3$
-* Combine both equations into a single one without the isolated variable: $2x_2 + 1 = 3x_2 + 3$
-* Determine value of the second variable: $x_2 = 1 - 3 = -2$
-* Determine value of the isolated variable: $x_1 = 2x_2 + 1 = 2 \cdot -2 + 1 = -3$
+3. **Clear below pivot 2 ($`R_3 - 3R_2 \rightarrow R_3`$)** to complete the staircase of zeros (`Row Multiplication & Subtraction`):
+
+$$\begin{bmatrix} 1 & 1 & 1 & 2 \\\ 0 & 1 & 2 & 0 \\\ 0 & 0 & -4 & 4 \end{bmatrix}$$
+
+**Phase 2: Backward Elimination (Zero out above the diagonal)**
+
+4. **Normalize the bottom pivot ($`-\frac{1}{4}R_3 \rightarrow R_3`$)** so the diagonal entry becomes $`1`$ (`Row Multiplication`):
+
+$$\begin{bmatrix} 1 & 1 & 1 & 2 \\\ 0 & 1 & 2 & 0 \\\ 0 & 0 & 1 & -1 \end{bmatrix}$$
+
+5. **Clear column 3 upward ($`R_2 - 2R_3 \rightarrow R_2`$ and $`R_1 - R_3 \rightarrow R_1`$)** (`Row Multiplication & Subtraction`):
+
+$$\begin{bmatrix} 1 & 1 & 0 & 3 \\\ 0 & 1 & 0 & 2 \\\ 0 & 0 & 1 & -1 \end{bmatrix}$$
+
+6. **Clear column 2 upward ($`R_1 - R_2 \rightarrow R_1`$)** to reach Reduced Row Echelon Form (`Row Multiplication & Subtraction`):
+
+$$\begin{bmatrix} 1 & 0 & 0 & 1 \\\ 0 & 1 & 0 & 2 \\\ 0 & 0 & 1 & -1 \end{bmatrix}$$
+
+* **Final Solution:** Reading the rightmost column gives $`(x_1, x_2, x_3) = (1, 2, -1)`$.
 
 ---
 
