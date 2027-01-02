@@ -12,6 +12,8 @@ A system of linear equations represents multiple rules or constraints that must 
 * **Variable ($x_1, x_2, \dots$):** The unknown values we want to solve for.
 * **Coefficient:** A real number multiplied directly in front of a variable (scalar multiplication), scaling its impact (e.g., in $-2x_2$, the coefficient is $-2$; in $x_1$, there is an invisible coefficient of $1$).
 * **Constant:** A standalone number not attached to a variable.
+* **Linear Equation vs. Linear Function:** A linear equation (e.g., $`a_1x_1 + a_2x_2 = c`$) is a statement of equality that defines a constraint to solve for, whereas a linear function (e.g., $`f(x) = mx + b`$) is a directional rule that maps each input to a single output. Every linear function can be written as a linear equation, but vertical lines (like $`x_1 = c`$) are strictly linear equations because a single input produces infinite outputs.
+
 
 ### Elimination vs. Equal Values (Substitution)
 1. **Elimination Method (Addition Property of Equality):** Because both sides of an equation are equal, you can add or subtract entire equations vertically to cancel out a variable.
@@ -31,10 +33,22 @@ The blackboard-bold symbol **$\mathbb{R}$** stands for the set of all **Real Num
   * **Irrational Numbers:** Non-repeating, infinite decimals such as $\pi \approx 3.14159\dots$ or $\sqrt{2} \approx 1.41421\dots$
 * **Why $\mathbb{R}$ Matters for AI & Matrices:** Unlike discrete counting numbers, real numbers allow smooth, continuous adjustments—which is essential when machine learning models nudge weights by tiny decimal amounts during training. (By contrast, $\mathbb{R}$ excludes imaginary/complex numbers like $i = \sqrt{-1}$.)
 * **Dimensions ($\mathbb{R}^n$):** Raising $\mathbb{R}$ to a power indicates how many real-number coordinates define a single point or vector:
-  * $\mathbb{R}^1$ (or $\mathbb{R}$): A 1D number line (1 coordinate: $x_1$).
-  * $\mathbb{R}^2$: A 2D flat plane (2 coordinates: $(x_1, x_2)$).
-  * $\mathbb{R}^3$: 3D physical space (3 coordinates: $(x_1, x_2, x_3)$).
+  * $\mathbb{R}^1$ (or $\mathbb{R}$): A 1D number line; 1 coordinate: $x_1$.
+  * $\mathbb{R}^2$: A 2D flat plane; 2 coordinates: $(x_1, x_2)$.
+  * $\mathbb{R}^3$: 3D physical space; 3 coordinates: $(x_1, x_2, x_3)$.
   * $\mathbb{R}^n$: An $n$-dimensional vector space (an ordered list of $n$ real numbers—in LLMs, word embeddings often live in spaces like $\mathbb{R}^{4096}$).
+
+> **Notation Note (Points vs. Vectors):** While both are defined by $`n`$ real numbers, mathematicians distinguish them visually using variable names, typography, and brackets:
+>
+> **Points** represent a fixed location in space. They use **uppercase, plain-text letters** (e.g., $`P, Q`$) and horizontal **parentheses**:
+>
+> $`P = (x_1, x_2, \dots, x_n)`$
+>
+> **Vectors** represent both direction and magnitude (or an ordered list of features). They use **lowercase, bold letters** in print (e.g., **v**, **x**) or an **arrow** when handwritten ($`\vec{v}`$), paired with vertical **square brackets**:
+> 
+> $`\vec{v} = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix}`$
+
+
 
 ### Matrix Structure ($\mathbb{R}^{m \times n}$)
 A matrix in $\mathbb{R}^{m \times n}$ is a grid of real numbers with $m$ rows and $n$ columns.
@@ -42,15 +56,37 @@ A matrix in $\mathbb{R}^{m \times n}$ is a grid of real numbers with $m$ rows an
 * **Direct Sum ($\oplus$):** $\mathbb{R}^{m \times n}$ is isomorphic to combining $n$ independent copies of $\mathbb{R}^m$:
   $$\underbrace{\mathbb{R}^m \oplus \mathbb{R}^m \oplus \dots \oplus \mathbb{R}^m}_{n \text{ copies}} \cong \mathbb{R}^{m \times n}$$
 
+> **Direct Sum ($`\oplus`$) & Isomorphic ($`\cong`$):**
+> * **Direct Sum ($`\oplus`$):** Combines smaller vector spaces into a larger space while keeping each copy completely independent—coordinates stay in their own separate slots and never mix during addition or scaling.
+> * **Isomorphic ($`\cong`$):** Means two spaces share the exact same underlying structure and behavior, even if packaged differently. Here, a single $`m \times n`$ matrix behaves identically to $`n`$ independent column vectors sitting side-by-side.
+
 ### Geometric Meaning & Examples in 2D and 3D Vector Spaces
 
-#### Example in 2D Vector Space ($\mathbb{R}^2$)
-In $\mathbb{R}^2$, a linear equation with two variables represents a **1D straight line**, and a $2 \times 2$ coefficient matrix lives in $\mathbb{R}^{2 \times 2}$:
+#### Example in 2D Vector Space ($`\mathbb{R}^2`$)
 
-$$\begin{aligned} x_1 - 2x_2 &= -1 \\\ -x_1 + 3x_2 &= 3 \end{aligned} \quad \Longleftrightarrow \quad \left[\begin{array}{cc|c} 1 & -2 & -1 \\\ -1 & 3 & 3 \end{array}\right]$$
+Consider a system of two linear equations with two variables. We can express it as a $`2 \times 2`$ **coefficient matrix** ($`\mathbb{R}^{2 \times 2}`$), expand it into a $`2 \times 3`$ **augmented matrix** ($`\mathbb{R}^{2 \times 3}`$), or write it directly as a **vector equation** (column view):
 
-* **Geometry:** Each row draws a straight line on a 2D $(x_1, x_2)$ coordinate grid.
-* **Solution:** Solving the system finds the single 2D coordinate where the two lines cross: **$(x_1, x_2) = (3, 2) \in \mathbb{R}^2$**.
+$$\begin{aligned}
+\begin{aligned} x_1 - 2x_2 &= -1 \\\ -x_1 + 3x_2 &= 3 \end{aligned}
+&\quad \Leftrightarrow \quad
+\underbrace{\begin{bmatrix} 1 & -2 \\\ -1 & 3 \end{bmatrix}}_{\text{Coefficient } (\mathbb{R}^{2 \times 2})}
+\quad \rightarrow \quad
+\underbrace{\begin{bmatrix} 1 & -2 & -1 \\\ -1 & 3 & 3 \end{bmatrix}}_{\text{Augmented } (\mathbb{R}^{2 \times 3})}
+&\quad \Leftrightarrow \quad
+\underbrace{x_1 \begin{bmatrix} 1 \\\ -1 \end{bmatrix} + x_2 \begin{bmatrix} -2 \\\ 3 \end{bmatrix} = \begin{bmatrix} -1 \\\ 3 \end{bmatrix}}_{\text{Vector Equation (Column View)}}
+\end{aligned}$$
+
+Depending on whether you read this system horizontally or vertically, the geometry and the meaning of the solution $`(x_1, x_2) = (3, 2)`$ change completely:
+
+* **1. Row View (Intersecting Lines):**
+  * **Geometry:** Each horizontal row represents a linear equation—a **1D straight line** on a 2D coordinate grid.
+  * **Solving:** Finding the single 2D point where both lines cross: $`(x_1, x_2) = (3, 2) \in \mathbb{R}^2`$.
+  * <img src="images/row_view_2d.png" width="400"/>
+
+* **2. Column View (Linear Combination of Vectors):**
+  * **Geometry:** Each vertical column represents a **2D vector** in $`\mathbb{R}^2`$.
+  * **Solving:** Finding the scalar weights ($`x_1 = 3`$, $`x_2 = 2`$) that scale and add the column vectors together to reach the target vector $`\begin{bmatrix} -1 \\ 3 \end{bmatrix}`$.
+  * <img src="images/column_view_2d.png" alt="Column View" width="400"/>
 
 #### Example in 3D Vector Space ($\mathbb{R}^3$)
 In $\mathbb{R}^3$, a linear equation with three variables represents a **2D flat plane** (an infinite sheet), and a $3 \times 3$ coefficient matrix lives in $\mathbb{R}^{3 \times 3}$:
@@ -62,9 +98,37 @@ $$\begin{aligned} 3x_1 + 4x_2 + 5x_3 &= 6 \\\ 4x_2 + x_3 &= 8 \\\ x_1 + 5x_2 &= 
 
 ---
 
-## 3. Gaussian Elimination & Back-Substitution on Matrices
+### 3. Gaussian Elimination & Back-Substitution on Matrices
 
-An augmented matrix drops variable names and equal signs to organize coefficients into a clean grid. Solving it involves two phases of elementary row operations:
+An augmented matrix drops variable names and equal signs to organize a system of equations into a clean grid, where **each row represents one equation**. 
+
+#### The Three Elementary Row Operations
+Because each row is just an equation in disguise, you can apply three specific manipulations without changing the system's underlying solution:
+
+* **Row Swapping ($`R_i \leftrightarrow R_j`$):** Reordering equations does not change their intersection (e.g., swapping Row 1 and Row 2).
+* **Row Multiplication / Scaling ($`kR_i \rightarrow R_i`$):** Multiplying an entire row by any non-zero constant scales both sides of the equation equally.
+* **Row Addition / Subtraction ($`R_i \pm kR_j \rightarrow R_i`$):** Adding or subtracting a multiple of one row from another eliminates variables while preserving equality.
+
+By combining these three moves systematically, you can solve any linear system in two phases:
+
+#### Phase 1: Forward Elimination (Row Echelon Form)
+**Goal:** Create a "staircase" of zeros below the main diagonal (top-left to down-right), working from the top row downward.
+
+* **Position a pivot (`Row Swapping`):** Swap rows so a non-zero leading number (ideally $`1`$) sits in the top-left pivot position, which is effectively the the coefficient of the first variable in first equation.
+* **Clear the column (`Row Multiplication & Subtraction`):** Scale the pivot row and subtract it from the rows below to turn every entry beneath that pivot into $`0`$.
+* **Repeat:** Move diagonally down-right to the next pivot and repeat until only zeros remain below the main diagonal.
+
+#### Phase 2: Backward Elimination / Back-Substitution (Reduced Row Echelon Form)
+**Goal:** Turn diagonal pivots into $`1`$ and zero out all entries *above* the main diagonal, working from the bottom row upward.
+
+* **Normalize pivots (`Row Multiplication`):** Divide each row by its pivot value so every diagonal entry becomes $`1`$.
+* **Clear upward (`Row Multiplication & Subtraction`):** Starting from the bottom pivot, scale and subtract it from the rows above to zero out upper entries—performing the exact same arithmetic as algebraic back-substitution.
+* **Read the solution:** Once the left side forms an identity matrix, read the variable values directly from the rightmost column:
+
+$$\begin{bmatrix} 1 & 0 & 0 & x_1 \\\ 0 & 1 & 0 & x_2 \\\ 0 & 0 & 1 & x_3 \end{bmatrix}$$
+
+
+
 
 ### Phase 1: Forward Elimination (Row Echelon Form)
 Goal: Create a "staircase" of zeros below the main diagonal.
@@ -76,6 +140,17 @@ Goal: Turn diagonal pivots into $1$ and zero out all entries *above* the main di
 * Performing row subtractions directly on the matrix (Gauss-Jordan elimination) executes the exact same arithmetic as algebraic back-substitution, allowing you to read the final variable values directly from the rightmost column:
 
 $$\left[\begin{array}{ccc|c} 1 & 0 & 0 & x_1 \\\ 0 & 1 & 0 & x_2 \\\ 0 & 0 & 1 & x_3 \end{array}\right]$$
+
+### Alternative for Elimination - Equal Values Method
+The alternative to the elimination method described above is the Equal Values Method (Transitive Property of Equality). This method might be more intuitive for humans, but doesn't scale as well as Elimination.
+
+Equal Values Method is based on: If $A = B$ and $A = C$, then $B = C$. You isolate the same variable in both equations and set the resulting expressions equal to each other. Example is shown below:
+
+* Two equations: $x_1 - 2x_2 = 1$ and $x_1 - 3x_2 = 3$
+* Isolate the same variable in both equations: $x_1 = 2x_2 + 1$ and $x_1 = 3x_2 + 3$
+* Combine both equations into a single one without the isolated variable: $2x_2 + 1 = 3x_2 + 3$
+* Determine value of the second variable: $x_2 = 1 - 3 = -2$
+* Determine value of the isolated variable: $x_1 = 2x_2 + 1 = 2 \cdot -2 + 1 = -3$
 
 ---
 
