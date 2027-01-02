@@ -85,7 +85,7 @@ Depending on whether you read this system horizontally or vertically, the geomet
 
 * **2. Column View (Linear Combination of Vectors):**
   * **Geometry:** Each vertical column represents a **2D vector** in $`\mathbb{R}^2`$.
-  * **Solving:** Finding the scalar weights ($`x_1 = 3`$, $`x_2 = 2`$) that scale and add the column vectors together to reach the target vector $`\begin{bmatrix} -1 \\ 3 \end{bmatrix}`$.
+  * **Solving:** Finding the right amount of copies of each column vector ($`x_1 = 3`$ and $`x_2 = 2`$) that equals the target vector $`\begin{bmatrix} -1 \\ 3 \end{bmatrix}`$.
   * <img src="images/column_view_2d.png" alt="Column View" width="400"/>
 
 #### Example in 3D Vector Space ($\mathbb{R}^3$)
