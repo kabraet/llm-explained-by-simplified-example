@@ -80,13 +80,20 @@ Depending on whether you read this system horizontally or vertically, the geomet
 
 * **1. Row View (Intersecting Lines):**
   * **Geometry:** Each horizontal row represents a linear equation—a **1D straight line** on a 2D coordinate grid.
-  * **Solving:** Finding the single 2D point where both lines cross: $`(x_1, x_2) = (3, 2) \in \mathbb{R}^2`$.
-  * <img src="images/row_view_2d.png" width="200"/>
+  * **Solving:** Finding the single 2D point where both lines cross: $`(x_1, x_2) = (3, 2) \in \mathbb{R}^2`$:
+
+<p align="center">
+<img src="images/row_view_2d.png" width="200"/>
+</p>
 
 * **2. Column View (Linear Combination of Vectors):**
   * **Geometry:** Each vertical column represents a **2D vector** in $`\mathbb{R}^2`$.
-  * **Solving:** Finding the right amount of copies of each column vector ($`x_1 = 3`$ and $`x_2 = 2`$) that equals the target vector.
-  * <img src="images/column_view_2d.png" alt="Column View" width="200"/>
+  * **Solving:** Finding the right amount of copies of each column vector ($`x_1 = 3`$ and $`x_2 = 2`$) that equals the target vector:
+
+<p align="center">
+<img src="images/column_view_2d.png" width="200"/>
+</p>
+
 
 #### Example in 3D Vector Space ($`\mathbb{R}^3`$)
 
@@ -105,8 +112,11 @@ x_1 + 5x_2 &= 2
 Reading this system horizontally (**Row View**) shows how the equations interact in 3D space:
 
 * **Geometry:** Each horizontal row represents a linear equation—a **2D flat plane** (an infinite sheet) in 3D $`(x_1, x_2, x_3)`$ space. Notice how missing variables ($`x_1`$ in row 2 and $`x_3`$ in row 3) are filled with $`0`$ placeholders so every column stays aligned to its variable.
-* **Solving:** The first two planes slice through each other along a straight line, and the third plane cuts across that line at the single 3D point where all three sheets meet: $`(x_1, x_2, x_3) = \left(-\frac{138}{31}, \frac{40}{31}, \frac{88}{31}\right) \in \mathbb{R}^3`$.
-* <img src="images/row_view_3d.png" alt="Row View 3D" width="200"/>
+* **Solving:** The first two planes slice through each other along a straight line, and the third plane cuts across that line at the single 3D point where all three sheets meet: $`(x_1, x_2, x_3) = \left(-\frac{138}{31}, \frac{40}{31}, \frac{88}{31}\right) \in \mathbb{R}^3`$:
+
+<p align="center">
+<img src="images/row_view_3d.png" alt="Row View 3D" width="200"/>
+</p>
 
 ---
 
