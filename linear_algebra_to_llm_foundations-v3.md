@@ -173,7 +173,7 @@ $$\begin{bmatrix} 1 & 1 & 0 & 3 \\\ 0 & 1 & 0 & 2 \\\ 0 & 0 & 1 & -1 \end{bmatri
 
 $$\begin{bmatrix} 1 & 0 & 0 & 1 \\\ 0 & 1 & 0 & 2 \\\ 0 & 0 & 1 & -1 \end{bmatrix}$$
 
-* **Final Solution:** Reading the rightmost column gives $`(x_1, x_2, x_3) = (1, 2, -1)`$.
+**Final Solution:** Reading the rightmost column gives $`(x_1, x_2, x_3) = (1, 2, -1)`$.
 
 ---
 
