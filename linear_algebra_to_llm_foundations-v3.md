@@ -81,12 +81,34 @@ Depending on whether you read this system horizontally or vertically, the geomet
 * **1. Row View (Intersecting Lines):**
   * **Geometry:** Each horizontal row represents a linear equation—a **1D straight line** on a 2D coordinate grid.
   * **Solving:** Finding the single 2D point where both lines cross: $`(x_1, x_2) = (3, 2) \in \mathbb{R}^2`$.
-  * <img src="images/row_view_2d.png" width="400"/>
+  * <img src="images/row_view_2d.png" width="200"/>
 
 * **2. Column View (Linear Combination of Vectors):**
   * **Geometry:** Each vertical column represents a **2D vector** in $`\mathbb{R}^2`$.
-  * **Solving:** Finding the right amount of copies of each column vector ($`x_1 = 3`$ and $`x_2 = 2`$) that equals the target vector $`\begin{bmatrix} -1 \\ 3 \end{bmatrix}`$.
-  * <img src="images/column_view_2d.png" alt="Column View" width="400"/>
+  * **Solving:** Finding the right amount of copies of each column vector ($`x_1 = 3`$ and $`x_2 = 2`$) that equals the target vector.
+  * <img src="images/column_view_2d.png" alt="Column View" width="200"/>
+
+#### Example in 3D Vector Space ($`\mathbb{R}^3`$)
+
+Consider a system of three linear equations with three variables. We can express its variable terms as a $`3 \times 3`$ **coefficient matrix** ($`\mathbb{R}^{3 \times 3}`$), or append the constants column to form a $`3 \times 4`$ **augmented matrix** ($`\mathbb{R}^{3 \times 4}`$):
+
+$$\begin{aligned}
+3x_1 + 4x_2 + 5x_3 &= 6 \\\
+4x_2 + x_3 &= 8 \\\
+x_1 + 5x_2 &= 2
+\end{aligned}
+\quad \Leftrightarrow \quad
+\underbrace{\begin{bmatrix} 3 & 4 & 5 \\\ 0 & 4 & 1 \\\ 1 & 5 & 0 \end{bmatrix}}_{\text{Coefficient } (\mathbb{R}^{3 \times 3})}
+\quad \rightarrow \quad
+\underbrace{\begin{bmatrix} 3 & 4 & 5 & 6 \\\ 0 & 4 & 1 & 8 \\\ 1 & 5 & 0 & 2 \end{bmatrix}}_{\text{Augmented } (\mathbb{R}^{3 \times 4})}$$
+
+Reading this system horizontally (**Row View**) shows how the equations interact in 3D space:
+
+* **Geometry:** Each horizontal row represents a linear equation—a **2D flat plane** (an infinite sheet) in 3D $`(x_1, x_2, x_3)`$ space. Notice how missing variables ($`x_1`$ in row 2 and $`x_3`$ in row 3) are filled with $`0`$ placeholders so every column stays aligned to its variable.
+* **Solving:** The first two planes slice through each other along a straight line, and the third plane cuts across that line at the single 3D point where all three sheets meet: $`(x_1, x_2, x_3) = \left(-\frac{138}{31}, \frac{40}{31}, \frac{88}{31}\right) \in \mathbb{R}^3`$.
+* <img src="images/row_view_3d.png" alt="Row View 3D" width="200"/>
+
+
 
 #### Example in 3D Vector Space ($\mathbb{R}^3$)
 In $\mathbb{R}^3$, a linear equation with three variables represents a **2D flat plane** (an infinite sheet), and a $3 \times 3$ coefficient matrix lives in $\mathbb{R}^{3 \times 3}$:
@@ -127,19 +149,6 @@ By combining these three moves systematically, you can solve any linear system i
 
 $$\begin{bmatrix} 1 & 0 & 0 & x_1 \\\ 0 & 1 & 0 & x_2 \\\ 0 & 0 & 1 & x_3 \end{bmatrix}$$
 
-
-
-
-### Phase 1: Forward Elimination (Row Echelon Form)
-Goal: Create a "staircase" of zeros below the main diagonal.
-* Swap rows if needed so a clean leading number (pivot) sits at the top left.
-* Scale rows and subtract multiples of upper rows from lower rows to zero out entries beneath each pivot.
-
-### Phase 2: Backward Elimination / Back-Substitution (Reduced Row Echelon Form)
-Goal: Turn diagonal pivots into $1$ and zero out all entries *above* the main diagonal, working from the bottom row upward.
-* Performing row subtractions directly on the matrix (Gauss-Jordan elimination) executes the exact same arithmetic as algebraic back-substitution, allowing you to read the final variable values directly from the rightmost column:
-
-$$\left[\begin{array}{ccc|c} 1 & 0 & 0 & x_1 \\\ 0 & 1 & 0 & x_2 \\\ 0 & 0 & 1 & x_3 \end{array}\right]$$
 
 ### Alternative for Elimination - Equal Values Method
 The alternative to the elimination method described above is the Equal Values Method (Transitive Property of Equality). This method might be more intuitive for humans, but doesn't scale as well as Elimination.
